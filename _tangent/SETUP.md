@@ -16,8 +16,8 @@ Keep a private note open as you go. Paste each key into it as you get it. Never 
    `insert into public.admins (email) values ('you@gmail.com');`
 4. Open **Project Settings → API** (on newer dashboards: **Project Settings → Data API** and **API Keys**) and copy three things into your note:
    - **Project URL** → this is `SUPABASE_URL`
-   - **anon public** key → this is `SUPABASE_ANON_KEY`
-   - **service_role** key → this is `SUPABASE_SERVICE_ROLE_KEY` (**secret**)
+   - **Publishable key** (starts `sb_publishable_`), or the legacy **anon public** key → this is `SUPABASE_ANON_KEY`
+   - **Secret key** (starts `sb_secret_`), or the legacy **service_role** key → this is `SUPABASE_SERVICE_ROLE_KEY` (**secret**)
 
 ## 2. Google Sign-In
 

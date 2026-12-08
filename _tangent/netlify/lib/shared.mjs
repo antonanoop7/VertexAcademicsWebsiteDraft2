@@ -7,7 +7,9 @@ export const json = (body, status = 200, headers = {}) =>
 
 // ---------- Supabase ----------
 const SB = () => env('SUPABASE_URL').replace(/\/$/, '');
-const svc = () => ({ apikey: env('SUPABASE_SERVICE_ROLE_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SERVICE_ROLE_KEY') });
+// Works with either kind of Supabase key: a legacy service_role key (a JWT, also sent as the Bearer token) or a newer
+// secret key (sb_secret_..., which Supabase accepts in the apikey header only).
+const svc = () => { const k = env('SUPABASE_SERVICE_ROLE_KEY'); return /^sb_secret_/.test(k) ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k }; };
 
 // The signed-in person, from the Bearer token the browser sends. Returns null if the token is missing or invalid.
 export async function userFrom(req) {
