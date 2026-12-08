@@ -1,0 +1,2 @@
+# The Tangent app in _tangent/ is deployed separately (tangent.vertexacademics.com.au). Never serve its files from the main site.
+/_tangent/*  /404.html  404!
