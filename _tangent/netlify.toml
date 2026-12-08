@@ -1,0 +1,15 @@
+# Tangent by Vertex Academics: Netlify site.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  edge_functions = "netlify/edge-functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# The app page is only served with a valid access cookie (see netlify/edge-functions/gate.js).
+[[headers]]
+  for = "/app*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    X-Robots-Tag = "noindex"

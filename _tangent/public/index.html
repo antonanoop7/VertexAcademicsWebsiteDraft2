@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tangent by Vertex Academics</title>
+<meta name="description" content="HSC maths practice by Vertex Academics: every question from recent HSC and trial papers, sorted by topic, with worked solutions and practice exams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{ --ink:#0D2347; --accent:#C41E24; --bg:#F4F7FB; --surface:#fff; --line:#D3DCE7; --rule:#E2E8F0; --muted:#55647C; --good:#1F7A4D; --f-body:"DM Sans", system-ui, sans-serif }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font:16px/1.5 var(--f-body); min-height:100vh; display:flex; flex-direction:column}
+.bar{background:var(--ink); border-bottom:3px solid var(--accent); color:#fff}
+.bar-in{max-width:1120px; margin:0 auto; padding:14px 16px; display:flex; align-items:center; gap:10px}
+.brand{display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none}
+.brand-t{display:grid; line-height:1.05}
+.brand-t b{font-size:20px; font-weight:700}
+.brand-t small{font-size:11px; font-weight:500; color:rgba(255,255,255,.72); margin-top:2px}
+main{flex:1; width:100%; max-width:520px; margin:0 auto; padding:56px 16px 80px}
+h1{font-size:clamp(30px, 6vw, 40px); line-height:1.1; letter-spacing:-0.025em; margin:0 0 12px}
+.lede{color:var(--muted); font-size:17px; margin:0 0 28px}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:24px; display:grid; gap:16px}
+.panel h2{font-size:19px; margin:0}
+.panel p{margin:0}
+.muted{color:var(--muted); font-size:14px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 22px; border-radius:999px; font:600 15px var(--f-body); cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--ink); text-decoration:none; transition:background-color .18s, border-color .18s, transform .14s, box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn-primary:hover{box-shadow:0 6px 16px rgba(196,30,36,.24); transform:translateY(-1px)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.6; cursor:default; transform:none; box-shadow:none}
+.google{background:#fff; border-color:var(--line)}
+.google:hover{border-color:var(--ink)}
+.price{font-size:32px; font-weight:700; letter-spacing:-0.02em}
+.price small{font-size:15px; font-weight:500; color:var(--muted)}
+.list{margin:0; padding:0; list-style:none; display:grid; gap:8px}
+.list li{padding-left:22px; position:relative}
+.list li::before{content:""; position:absolute; left:2px; top:.55em; width:8px; height:8px; border-radius:50%; background:var(--accent)}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.link{background:none; border:0; padding:0; color:var(--muted); font:500 14px var(--f-body); cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+.err{color:var(--accent); font-size:14px}
+.ok{color:var(--good); font-weight:600}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size:15px}
+.kv dt{color:var(--muted)} .kv dd{margin:0; font-weight:500}
+.spin{width:22px; height:22px; border-radius:50%; border:3px solid var(--rule); border-top-color:var(--accent); animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{display:grid; justify-items:center; gap:14px; padding:40px 0; color:var(--muted)}
+footer{text-align:center; font-size:13px; color:var(--muted); padding:24px 16px}
+footer a{color:inherit}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion: no-preference){ #view > *{animation:in .34s cubic-bezier(.2,.7,.2,1) backwards} #view > *:nth-child(2){animation-delay:.05s} #view > *:nth-child(3){animation-delay:.1s} @keyframes in{from{opacity:0; transform:translateY(10px)}} }
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Tangent, powered by Vertex Academics">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4 L25 23 H3 Z" fill="none" stroke="#E5383E" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <span class="brand-t"><b>Tangent</b><small>Powered by Vertex Academics</small></span>
+  </a>
+</div></header>
+<main><div id="view" aria-live="polite"><div class="center"><div class="spin"></div><span>Loading</span></div></div></main>
+<footer><a href="https://vertexacademics.com.au">Vertex Academics</a></footer>
+
+<script>
+(async function () {
+  const $view = document.getElementById('view');
+  const q = new URLSearchParams(location.search), wantAccount = q.has('account'), paid = q.has('paid');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const show = html => { $view.innerHTML = html; };
+  const busy = msg => show(`<div class="center"><div class="spin"></div><span>${esc(msg)}</span></div>`);
+  const fail = msg => show(`<div class="panel"><h2>Something Went Wrong</h2><p class="err">${esc(msg)}</p><div class="row"><button class="btn btn-ghost" onclick="location.reload()">Try Again</button></div></div>`);
+  const cadence = c => ({ DAILY: 'day', WEEKLY: 'week', EVERY_TWO_WEEKS: 'fortnight', THIRTY_DAYS: '30 days', SIXTY_DAYS: '60 days', NINETY_DAYS: '90 days', MONTHLY: 'month', EVERY_TWO_MONTHS: '2 months', QUARTERLY: 'quarter', EVERY_FOUR_MONTHS: '4 months', EVERY_SIX_MONTHS: '6 months', ANNUAL: 'year', EVERY_TWO_YEARS: '2 years' }[c] || 'period');
+  const dollars = m => m ? (m.amount / 100).toLocaleString('en-AU', { style: 'currency', currency: m.currency || 'AUD' }) : '';
+  const fmtDate = d => d ? new Date(d + (d.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+
+  let cfg;
+  try { const r = await fetch('/api/config'); cfg = await r.json(); if (!r.ok) throw new Error(cfg.error || 'Setup is not finished'); }
+  catch (e) { fail(e.message || 'Could not reach the server.'); return; }
+  localStorage.setItem('tangent-config', JSON.stringify(cfg));
+  const sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return signedOut();
+
+  async function signIn() {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' + (wantAccount ? '?account' : '') } });
+    if (error) fail(error.message);
+  }
+  async function signOut() {
+    busy('Signing Out');
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { await fetch('/api/leave', { method: 'POST' }); } catch (e) {}
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^tangent/.test(k) && k !== 'tangent-config') localStorage.removeItem(k); }
+    location.replace('/');
+  }
+  function signedOut() {
+    show(`<h1>HSC Maths, Sorted by Topic</h1>
+      <p class="lede">Every Question from Recent HSC and Trial Papers, with Worked Solutions and Practice Exams.</p>
+      <div class="panel"><button class="btn google" id="g"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue With Google</button>
+      <p class="muted">Your Progress Is Saved to Your Account, So It Follows You to Any Device.</p></div>`);
+    document.getElementById('g').onclick = signIn;
+  }
+
+  async function enter(fresh) {
+    const { data: { session: s } } = await sb.auth.getSession();
+    if (!s) { signedOut(); return null; }
+    const r = await fetch('/api/enter' + (fresh ? '?fresh=1' : ''), { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(out.error || 'Could not check your account.');
+    return out;
+  }
+
+  // Bring the account's saved progress into this browser before the app opens.
+  async function loadProgress(a) {
+    const prev = JSON.parse(localStorage.getItem('tangent-host') || 'null');
+    if (!prev || prev.uid !== a.user.id) for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^tangent/.test(k) && k !== 'tangent-config') localStorage.removeItem(k); }
+    const { data, error } = await sb.from('progress').select('data').eq('user_id', a.user.id).maybeSingle();
+    if (error) throw new Error('Could not load your saved progress.');
+    if (data && data.data) Object.entries(data.data).forEach(([k, v]) => { if (/^tangent/.test(k) && typeof v === 'string') localStorage.setItem(k, v); });
+    localStorage.setItem('tangent-host', JSON.stringify({ uid: a.user.id, email: a.user.email, name: a.user.name, isAdmin: !!a.isAdmin }));
+  }
+
+  function subscribe(a) {
+    const p = a.plan;
+    show(`<h1>Get Tangent</h1>
+      <p class="lede">Signed In as ${esc(a.user.email)}</p>
+      <div class="panel">
+        ${p && p.price ? `<p class="price">${esc(dollars(p.price))} <small>Per ${esc(cadence(p.cadence).replace(/^./, c => c.toUpperCase()))}</small></p>` : ''}
+        ${p && p.trialDays ? `<p class="ok">First ${esc(p.trialDays)} ${esc(cadence(p.trialCadence).replace(/^./, c => c.toUpperCase()))}${p.trialDays > 1 ? 's' : ''} Free</p>` : ''}
+        <ul class="list"><li>Every Question from Recent HSC and Trial Papers</li><li>Worked Solutions Set Out Like the Marking Guidelines</li><li>Practice Exams in the HSC Layout</li><li>Progress Saved to Your Account</li></ul>
+        ${p ? `<button class="btn btn-primary" id="buy">Subscribe</button><p class="muted">Secure Payment by Square. Cancel Any Time from Your Account.</p>`
+            : `<p class="muted">Subscriptions Are Not Open Yet. Vertex Academics Students: Ask Your Tutor for Access.</p>`}
+        <p class="err" id="e" hidden></p>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="link" id="again">Already Paid? Check Again</button><button class="link" id="out">Sign Out</button></div>`);
+    const buy = document.getElementById('buy');
+    if (buy) buy.onclick = async () => {
+      buy.disabled = true; buy.textContent = 'Opening Checkout…';
+      try {
+        const { data: { session: s } } = await sb.auth.getSession();
+        const r = await fetch('/api/checkout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }), out = await r.json();
+        if (!r.ok || !out.url) throw new Error(out.error || 'Checkout could not start.');
+        location.href = out.url;
+      } catch (e) { buy.disabled = false; buy.textContent = 'Subscribe'; const el = document.getElementById('e'); el.hidden = false; el.textContent = e.message; }
+    };
+    document.getElementById('again').onclick = () => go(true);
+    document.getElementById('out').onclick = signOut;
+  }
+
+  function account(a) {
+    const s = a.sub || {};
+    const status = a.isAdmin ? 'Teacher' : a.free ? 'Free Access' : s.status === 'ACTIVE' ? (s.canceledDate ? `Active Until ${fmtDate(s.canceledDate)}` : 'Active') : 'No Subscription';
+    show(`<h1>Your Account</h1>
+      <div class="panel">
+        <dl class="kv"><dt>Email</dt><dd>${esc(a.user.email)}</dd><dt>Access</dt><dd>${esc(status)}</dd>${s.status === 'ACTIVE' && !s.canceledDate && s.chargedThrough ? `<dt>Paid Until</dt><dd>${esc(fmtDate(s.chargedThrough))}</dd>` : ''}</dl>
+        <div class="row">${a.ok ? '<a class="btn btn-primary" href="/app">Open Tangent</a>' : ''}${s.canCancel && !a.isAdmin && !a.free ? '<button class="btn btn-ghost" id="cancel">Cancel Subscription</button>' : ''}</div>
+        <p class="err" id="e" hidden></p>
+      </div>
+      ${a.isAdmin ? '<div class="panel" style="margin-top:18px" id="plans"><h2>Square Plans</h2><p class="muted">Loading…</p></div>' : ''}
+      <div class="row" style="margin-top:18px"><button class="link" id="out">Sign Out</button></div>`);
+    document.getElementById('out').onclick = signOut;
+    if (a.isAdmin) loadPlans();
+    const c = document.getElementById('cancel');
+    if (c) c.onclick = async () => {
+      if (c.dataset.armed !== '1') { c.dataset.armed = '1'; c.textContent = 'Tap Again to Confirm'; return; }
+      c.disabled = true; c.textContent = 'Cancelling…';
+      try {
+        const { data: { session: ss } } = await sb.auth.getSession();
+        const r = await fetch('/api/cancel', { method: 'POST', headers: { Authorization: 'Bearer ' + ss.access_token } }), out = await r.json();
+        if (!r.ok) throw new Error(out.error || 'Could not cancel.');
+        go(true);
+      } catch (e) { c.disabled = false; c.textContent = 'Cancel Subscription'; c.dataset.armed = ''; const el = document.getElementById('e'); el.hidden = false; el.textContent = e.message; }
+    };
+  }
+
+  // Teachers: show the Square plan variation IDs, to copy into the SQUARE_PLAN_VARIATION_ID setting.
+  async function loadPlans() {
+    const box = document.getElementById('plans');
+    try {
+      const { data: { session: s } } = await sb.auth.getSession();
+      const r = await fetch('/api/plans', { headers: { Authorization: 'Bearer ' + s.access_token } }), out = await r.json();
+      if (!r.ok) throw new Error(out.error || 'Could not load plans.');
+      box.innerHTML = '<h2>Square Plans</h2>' + (out.variations.length ? out.variations.map(v => `<div><p><b>${esc(v.name)}</b> ${v.price ? esc(dollars(v.price)) + ' per ' + esc(cadence(v.cadence)) : ''}${v.id === out.current ? ' <span class="ok">(in use)</span>' : ''}</p><p class="muted" style="word-break:break-all">${esc(v.id)}</p></div>`).join('')
+        : '<p class="muted">No Subscription Plans in Square Yet.</p>') + (out.current ? '' : '<p class="err">SQUARE_PLAN_VARIATION_ID Is Not Set Yet. Copy One of the IDs Above Into It.</p>');
+    } catch (e) { box.innerHTML = '<h2>Square Plans</h2><p class="err">' + esc(e.message) + '</p>'; }
+  }
+
+  async function go(fresh, tries) {
+    busy(paid ? 'Confirming Your Payment' : 'Checking Your Account');
+    try {
+      const a = await enter(fresh); if (!a) return;
+      if (a.ok) {
+        await loadProgress(a);
+        if (wantAccount) return account(a);
+        busy('Opening Tangent'); location.replace('/app'); return;
+      }
+      if (paid && (tries || 0) < 8) { setTimeout(() => go(true, (tries || 0) + 1), 3000); return; }
+      if (wantAccount && a.sub) return account(a);
+      subscribe(a);
+    } catch (e) { fail(e.message); }
+  }
+  go(paid);
+})();
+</script>
+</body>
+</html>
