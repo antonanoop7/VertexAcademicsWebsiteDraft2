@@ -58,11 +58,26 @@ export async function planInfo() {
   const d = (o && o.subscription_plan_variation_data) || {};
   const phases = d.phases || [];
   const priceOf = p => money((p.pricing && (p.pricing.price_money || p.pricing.price)) || p.recurring_price_money);
-  const first = phases[0] || {}, paid = phases.find(p => (priceOf(p) || {}).amount > 0) || first;
+  const first = phases[0] || {};
+  // Plans made in the Square Dashboard price each phase RELATIVE to the plan's item: the price is the item's price.
+  const relative = phases.some(p => p.pricing && p.pricing.type === 'RELATIVE');
+  let item = null;
+  if (relative && d.subscription_plan_id) {
+    const { object: plan } = await square('/v2/catalog/object/' + encodeURIComponent(d.subscription_plan_id));
+    const itemId = plan && plan.subscription_plan_data && (plan.subscription_plan_data.eligible_item_ids || [])[0];
+    if (itemId) {
+      const { object: it } = await square('/v2/catalog/object/' + encodeURIComponent(itemId));
+      const v = it && it.item_data && (it.item_data.variations || [])[0];
+      if (v) item = { variationId: v.id, name: it.item_data.name, price: money(v.item_variation_data && v.item_variation_data.price_money) };
+    }
+  }
+  const phasePrice = p => relative ? (p.pricing && p.pricing.type === 'RELATIVE' ? (item && item.price) : priceOf(p)) : priceOf(p);
+  const paid = phases.find(p => (phasePrice(p) || {}).amount > 0) || first;
+  const firstPrice = phasePrice(first) || { amount: 0, currency: 'AUD' };
   return {
-    id, name: d.name || 'Tangent', cadence: paid.cadence || first.cadence || 'MONTHLY',
-    price: priceOf(paid), firstPrice: priceOf(first) || { amount: 0, currency: 'AUD' },
-    trialDays: phases.length > 1 && !(priceOf(first) || {}).amount && first.periods ? first.periods : 0, trialCadence: phases.length > 1 ? first.cadence : null
+    id, name: (item && item.name) || d.name || 'Tangent', cadence: paid.cadence || first.cadence || 'MONTHLY',
+    price: phasePrice(paid), firstPrice, item,
+    trialDays: phases.length > 1 && !firstPrice.amount && first.periods ? first.periods : 0, trialCadence: phases.length > 1 ? first.cadence : null
   };
 }
 
@@ -78,9 +93,12 @@ export async function createCheckout(user, origin) {
   const plan = await planInfo();
   if (!plan) throw new Error('Payments are not set up yet');
   const loc = await locationId();
+  // Item-based plans (made in the Dashboard) check out as an order for the plan's item; flat-price plans use quick pay.
   const out = await square('/v2/online-checkout/payment-links', {
     idempotency_key: crypto.randomUUID(),
-    quick_pay: { name: plan.name, price_money: plan.firstPrice, location_id: loc },
+    ...(plan.item
+      ? { order: { location_id: loc, line_items: [{ quantity: '1', catalog_object_id: plan.item.variationId }] } }
+      : { quick_pay: { name: plan.name, price_money: plan.firstPrice, location_id: loc } }),
     checkout_options: { subscription_plan_id: plan.id, redirect_url: origin + '/?paid=1', ask_for_shipping_address: false },
     pre_populated_data: user.email ? { buyer_email: user.email } : undefined
   });

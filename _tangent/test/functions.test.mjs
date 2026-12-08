@@ -72,4 +72,17 @@ DB.admins.push({ email: 'a_b@x.com' }); users.tokW = { id: '33333333-3333-3333-3
 r = await call('enter', 'tokW'); assert.equal(r.body.isAdmin, false);
 // plans: teachers only
 assert.equal((await call('plans', 'tokS', 'GET')).status, 403);
+// Dashboard-made plan: RELATIVE pricing, price comes from the plan's item; checkout is an order for that item
+process.env.SQUARE_PLAN_VARIATION_ID = 'VAR2';
+const prevFetch = globalThis.fetch;
+globalThis.fetch = async (url, o = {}) => {
+  const u = new URL(url);
+  if (u.pathname === '/v2/catalog/object/VAR2') return resp({ object: { subscription_plan_variation_data: { name: 'Monthly', subscription_plan_id: 'PLAN2', phases: [{ cadence: 'MONTHLY', pricing: { type: 'RELATIVE' } }] } } });
+  if (u.pathname === '/v2/catalog/object/PLAN2') return resp({ object: { subscription_plan_data: { eligible_item_ids: ['ITEM2'] } } });
+  if (u.pathname === '/v2/catalog/object/ITEM2') return resp({ object: { item_data: { name: 'Tangent Subscription', variations: [{ id: 'IV2', item_variation_data: { price_money: { amount: 2499, currency: 'AUD' } } }] } } });
+  return prevFetch(url, o);
+};
+r = await call('enter', 'tokW'); assert.equal(r.body.plan.price.amount, 2499); assert.equal(r.body.plan.cadence, 'MONTHLY');
+r = await call('checkout', 'tokW'); const last = SQ.links[SQ.links.length - 1];
+assert.equal(last.quick_pay, undefined); assert.deepEqual(last.order.line_items, [{ quantity: '1', catalog_object_id: 'IV2' }]); assert.equal(last.checkout_options.subscription_plan_id, 'VAR2');
 console.log('FUNCTIONS OK');
