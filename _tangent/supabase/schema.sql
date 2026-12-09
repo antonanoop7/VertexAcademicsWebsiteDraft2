@@ -77,3 +77,13 @@ create policy "work read" on storage.objects for select to authenticated
 
 -- Last step: make yourself a teacher. Change the email to the Google account you will sign in with, then run this line.
 -- insert into public.admins (email) values ('you@vertexacademics.com.au') on conflict do nothing;
+
+-- Table permissions. Newer Supabase projects don't grant these automatically.
+-- The server code (secret key) can use every table; signed-in users only the tables their rules allow.
+grant usage on schema public to service_role, authenticated;
+grant select, insert, update, delete on public.admins, public.free_access, public.profiles,
+  public.subscriptions, public.checkouts, public.progress, public.docs to service_role;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
+grant select, insert, update on public.docs to authenticated;
+grant execute on function public.is_admin() to authenticated, service_role;
