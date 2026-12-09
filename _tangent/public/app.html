@@ -669,6 +669,7 @@ a.btn{text-decoration:none}
 .aimsg{border-radius:10px}
 
 /* Home (welcome) */
+#course{display:none !important} /* subjects are chosen on the home page */
 body{overflow-x:clip}
 .wl{display:grid; gap:36px}
 .wl-hero{position:relative; overflow:hidden; color:#fff; background:#0D2347; margin:-36px calc(50% - 50vw) 0; padding:52px max(20px, calc(50vw - 540px)) 48px; border-bottom:3px solid #C41E24;
@@ -743,6 +744,8 @@ body{overflow-x:clip}
 .tcard,.wl-subj{transition:transform .18s ease, box-shadow .2s ease, border-color .18s ease, background-color .18s ease}
 @media (hover:hover){ .tcard:not(.off):hover,.wl-subj:not(.off):hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
 .tcard:not(.off):active,.wl-subj:not(.off):active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
+/* Subjects are chosen from the home page, so the header has no course menu. */
+.bar #course{display:none}
 /* Topic layout toggle and grid */
 .fbopts{list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px}
 .fbopts li{display:flex; gap:12px; align-items:baseline; font-family:var(--f-paper); font-size:17px}
@@ -786,7 +789,7 @@ body{overflow-x:clip}
     <nav class="bar-nav" id="nav" aria-label="Student"></nav>
     <div class="bar-right">
       <label class="sr" for="course">Course</label>
-      <select id="course"></select>
+      <select id="course" hidden></select>
       <div class="seg" role="group" aria-label="View as">
         <button id="asStudent" data-act="role" data-role="student">Student</button>
         <button id="asTeacher" data-act="role" data-role="teacher">Teacher</button>
