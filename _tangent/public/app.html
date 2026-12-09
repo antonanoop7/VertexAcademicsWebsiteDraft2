@@ -692,7 +692,23 @@ body{overflow-x:clip}
 .wl-strip li.now{outline:2px solid #fff; outline-offset:1px}
 .wl-note{font-size:14px; color:#DCE5F0}
 .wl-tiles{display:grid; gap:14px; max-width:1080px; width:100%; margin:0 auto}
-@media (min-width:760px){ .wl-tiles{grid-template-columns:1.4fr 1fr 1fr} }
+@media (min-width:640px){ .wl-tiles{grid-template-columns:repeat(2, 1fr)} }
+@media (min-width:980px){ .wl-tiles{grid-template-columns:repeat(5, 1fr)} }
+.wl-sh{grid-column:1 / -1; font-size:18px}
+.wl-k{display:flex; align-items:center; gap:8px}
+.wl-cur{font-size:11px; font-weight:600; color:#fff; background:#0D2347; border-radius:999px; padding:1px 8px}
+.wl-subj{display:grid; gap:6px; align-content:start; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; cursor:pointer; min-height:150px}
+.wl-subj:hover{border-color:#0D2347}
+.wl-subj b{font-size:18px; letter-spacing:-0.01em; line-height:1.25}
+.wl-subj.cur{border-color:#0D2347; box-shadow:inset 0 0 0 1px #0D2347}
+.wl-subj.off{cursor:default; background:transparent; border-style:dashed; color:var(--muted)}
+.wl-subj.off .wl-k{color:var(--muted)}
+@media (max-width:639px){ .wl-subj{min-height:0} }
+.wl-soon{display:inline-flex; align-items:center; gap:6px; font-size:14px; margin-top:auto}
+.wl-lock{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
+.wl-bar{display:block; height:6px; border-radius:3px; background:var(--m0); overflow:hidden; margin-top:6px}
+.wl-bar i{display:block; height:100%; background:#C41E24; border-radius:3px}
+
 .wl-tile{display:grid; gap:4px; align-content:start; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; cursor:pointer; min-height:120px}
 .wl-tile:hover{border-color:#0D2347}
 .wl-tile b{font-size:18px; letter-spacing:-0.01em}
@@ -9348,16 +9364,15 @@ function vWelcome(){
       <ol class="wl-strip" aria-label="Last 14 days">${st.strip.map((d, i) => `<li style="--i:${i}" class="${d.on ? 'on' : ''}${d.today ? ' now' : ''}" title="${sday(d.k)}${d.on ? ': practised' : ''}"></li>`).join('')}</ol>
       <p class="wl-note">${st.today ? 'Done for today. See you tomorrow.' : st.n ? 'Answer one question today to keep it going.' : 'Answer a question to start your streak.'}</p>
     </section>`;
-  const sc = TOPICS.reduce((a, t) => { const x = topicScore(t); a.done += x.done; a.n += x.n; return a; }, { done: 0, n: 0 });
-  const lw = teacher ? null : lastWorked(), hist = typeof exState === 'function' ? exState().history.filter(x => x && x.max) : [], last = hist[hist.length - 1];
-  const tiles = teacher ? `
-      <button class="wl-tile" data-act="home"><span class="wl-k">Topics</span><b>${esc(c.name)}</b><span class="muted">${TOPICS.length} topics, ${sc.n} questions</span></button>
-      <button class="wl-tile" data-act="inbox"><span class="wl-k">Submissions</span><b class="num">${inboxOpenCount()} to mark</b><span class="muted">Student written answers</span></button>
-      <button class="wl-tile" data-act="exam"><span class="wl-k">Practice exam</span><b>Build a paper</b><span class="muted">Print or download</span></button>` : `
-      ${lw ? `<button class="wl-tile wl-main" data-act="${lw.next ? 'yopen' : 'ytopicgo'}" data-id="${lw.next ? lw.next.id : lw.T.id}"><span class="wl-k">Continue</span><b>${esc(lw.sec ? lw.sec.name : lw.T.name)}</b><span class="muted">${secScore(lw.qs).done}/${lw.qs.length} done</span></button>`
-        : `<button class="wl-tile wl-main" data-act="home"><span class="wl-k">Start here</span><b>Choose a topic</b><span class="muted">${sc.n} questions in ${esc(c.name)}</span></button>`}
-      <button class="wl-tile" data-act="exam"><span class="wl-k">Practice exam</span><b>${last ? 'Last: ' + Math.round(100 * last.got / last.max) + '%' : 'Build an exam'}</b><span class="muted">${last ? esc(exLabel(last)) : 'Pick topics and length'}</span></button>
-      <button class="wl-tile" data-act="progress"><span class="wl-k">Your progress</span><b class="num">${sc.done} questions done</b><span class="muted">${st.total ? st.total + ' day' + (st.total === 1 ? '' : 's') + ' of practice since ' + sday(st.first) : 'Nothing yet'}</span></button>`;
+  const SUBJ = [['y9', 'Year 9 Mathematics', 'Stage 5'], ['y10', 'Year 10 Mathematics', 'Stage 5'], ['std', 'Mathematics Standard', 'HSC'], ['adv', 'Mathematics Advanced', 'HSC'], ['ext1y12', 'Mathematics Extension 1', 'HSC']];
+  const lock = `<svg class="wl-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none"/></svg>`;
+  const tiles = SUBJ.map(([id, name, stage]) => {
+    const T = ALL_TOPICS[id];
+    if (!T) return `<div class="wl-subj off" aria-disabled="true"><span class="wl-k">${stage}</span><b>${esc(name)}</b><span class="wl-soon">${lock}Coming soon</span></div>`;
+    const sc = T.reduce((a, t) => { const x = secScore(t.Q); a.done += x.done; a.n += x.n; return a; }, { done: 0, n: 0 }), pc = sc.n ? Math.round(100 * sc.done / sc.n) : 0, cur = id === S.course;
+    return `<button class="wl-subj${cur ? ' cur' : ''}" data-act="subject" data-id="${id}"><span class="wl-k">${stage}${cur ? '<span class="wl-cur">Current</span>' : ''}</span><b>${esc(name)}</b>
+      <span class="muted">${T.length} topics, ${sc.n} questions</span>${teacher ? '' : `<span class="wl-bar" aria-label="${sc.done} of ${sc.n} questions done"><i style="width:${pc}%"></i></span><span class="muted num">${sc.done} done</span>`}</button>`;
+  }).join('');
   return `<div class="wl">
     <section class="wl-hero">${art}
       <div class="wl-in">
@@ -9365,8 +9380,7 @@ function vWelcome(){
         ${streakCard}
       </div>
     </section>
-    <div class="wl-tiles">${tiles}</div>
-    <p class="wl-all"><button class="btn btn-ghost" data-act="home">All topics</button></p>
+    <section class="wl-tiles" aria-labelledby="wl-sh"><h2 id="wl-sh" class="wl-sh">Subjects</h2>${tiles}</section>
   </div>`;
 }
 function vProgress(){
@@ -9786,6 +9800,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
+  else if (a === 'subject'){ setCourse(id); save(); go('home'); }
   else if (a === 'exam') go('exam');
   else if (a === 'progress') go('progress');
   else if (a === 'pgsec'){ setTopic(b.dataset.t); go('ytype', { ytype: id, yqlist: false }); }
