@@ -702,12 +702,30 @@ body{overflow-x:clip}
 .wl-subjects h2{font-size:18px}
 .wl-grid{display:grid; gap:14px; grid-template-columns:repeat(2, 1fr)}
 @media (min-width:980px){ .wl-grid{grid-template-columns:repeat(5, 1fr)} }
-.wl-subj{display:flex; flex-direction:column; justify-content:space-between; gap:18px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 18px 20px; min-height:120px; cursor:pointer}
-.wl-subj:hover{border-color:#0D2347}
-.wl-subj b{font-size:17px; font-weight:600; line-height:1.25; letter-spacing:-0.01em}
+.wl-subj{display:flex; flex-direction:column; gap:12px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px 8px 16px; cursor:pointer; overflow:hidden}
+.wl-subj b{font-size:16px; font-weight:600; line-height:1.25; letter-spacing:-0.01em; padding:0 8px}
+.wl-subj .wl-bar{margin:auto 8px 0}
+.wl-pic{position:relative; display:block; border-radius:9px; background:#0D2347; background-image:linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size:12px 12px; aspect-ratio:16 / 9}
+.wl-art2{position:absolute; inset:8%; width:84%; height:84%; overflow:visible}
+.wl-art2 .ax{stroke:rgba(255,255,255,.35); stroke-width:1.2; fill:none}
+.wl-art2 .gl{stroke:rgba(255,255,255,.08); stroke-width:1; fill:none}
+.wl-art2 .ln{stroke:#fff; stroke-width:2.2; fill:none; stroke-linecap:round}
+.wl-art2 .ln.thin{stroke-width:1.4; opacity:.7}
+.wl-art2 .tan,.wl-art2 .hd{stroke:#E5383E; stroke-width:2.2; fill:none; stroke-linecap:round}
+.wl-art2 .pt{fill:#fff} .wl-art2 .pt.hot{fill:#E5383E}
+.wl-art2 .bar{fill:rgba(255,255,255,.85)} .wl-art2 .bar.hot{fill:#E5383E}
+.wl-art2 .area{fill:rgba(229,56,62,.28)}
 .wl-subj.cur{border-color:#0D2347; box-shadow:inset 0 0 0 1px #0D2347}
 .wl-subj.off{cursor:default; background:transparent; border-style:dashed; color:var(--muted)}
 .wl-subj.off b{font-weight:500}
+.wl-subj.off .wl-pic{background-color:#E3E9F1; background-image:linear-gradient(rgba(13,35,71,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(13,35,71,.05) 1px, transparent 1px)}
+.wl-subj.off .wl-art2{opacity:.5; filter:grayscale(1)}
+.wl-subj.off .wl-art2 .ln,.wl-subj.off .wl-art2 .ax,.wl-subj.off .wl-art2 .pt,.wl-subj.off .wl-art2 .bar{stroke:#7F93AE; fill:none}
+.wl-subj.off .wl-art2 .pt,.wl-subj.off .wl-art2 .bar{fill:#7F93AE}
+.wl-lockb{position:absolute; right:8px; top:8px; width:28px; height:28px; border-radius:50%; background:#fff; display:grid; place-items:center; color:#0D2347; box-shadow:0 1px 3px rgba(13,35,71,.15)}
+.wl-lockb .wl-lock{width:15px; height:15px}
+@media (hover:hover){ .wl-subj:not(.off):hover .wl-art2 .tan{animation:wlNudge .6s ease} }
+@keyframes wlNudge{50%{transform:translateY(-2px)}}
 .wl-bar{display:block; height:5px; border-radius:3px; background:var(--m0); overflow:hidden}
 .wl-bar i{display:block; height:100%; background:#C41E24}
 .wl-lock{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
@@ -9404,11 +9422,19 @@ function vWelcome(){
     </section>`;
   const SUBJ = [['y9', 'Year 9 Mathematics', 'Stage 5'], ['y10', 'Year 10 Mathematics', 'Stage 5'], ['std', 'Mathematics Standard', 'HSC'], ['adv', 'Mathematics Advanced', 'HSC'], ['ext1y12', 'Mathematics Extension 1', 'HSC']];
   const lock = `<svg class="wl-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none"/></svg>`;
+  // A small drawing for each subject, in the subject's own mathematics.
+  const ART = {
+    y9: `<path class="ax" d="M10 78H150M20 86V8"/><path class="gl" d="M20 62H150M20 46H150M20 30H150M20 14H150M46 8V86M72 8V86M98 8V86M124 8V86"/><path class="ln" d="M14 84L148 16"/><circle class="pt" cx="72" cy="57" r="3.5"/><circle class="pt" cx="124" cy="31" r="3.5"/>`,
+    y10: `<path class="ax" d="M10 72H150M80 86V6"/><path class="ln" d="M30 10Q80 128 130 10"/><circle class="pt" cx="80" cy="69" r="3.5"/><circle class="pt hot" cx="49.5" cy="38" r="3.5"/><circle class="pt hot" cx="110.5" cy="38" r="3.5"/>`,
+    std: `<path class="ax" d="M14 80H150"/><rect class="bar" x="24" y="56" width="16" height="24"/><rect class="bar" x="48" y="44" width="16" height="36"/><rect class="bar" x="72" y="50" width="16" height="30"/><rect class="bar" x="96" y="30" width="16" height="50"/><rect class="bar hot" x="120" y="16" width="16" height="64"/>`,
+    adv: `<path class="area" d="M52 80L52 47C70 30 86 20 104 22L104 80Z"/><path class="ax" d="M10 80H150M18 86V8"/><path class="ln" d="M18 72C40 68 50 52 70 36S110 18 146 30"/><path class="tan" d="M42 58.4L104 8.8"/><circle class="pt" cx="70" cy="36" r="3.5"/>`,
+    ext1y12: `<path class="ax" d="M22 46H138M80 0V92"/><circle class="ln" cx="80" cy="46" r="40"/><path class="ln thin" d="M80 46L113 23.2M113 23.2V46"/><path class="ln thin" d="M98 46A18 18 0 0 0 94.8 35.8"/><path class="tan" d="M80 46L113 23.2"/><path class="hd" d="M113 23.2l-10.5 1M113 23.2l-4.6 9.4"/><circle class="pt hot" cx="113" cy="23.2" r="3.2"/>`
+  };
   const rows = SUBJ.map(([id, name]) => {
-    const T = ALL_TOPICS[id];
-    if (!T) return `<div class="wl-subj off" aria-disabled="true" title="Coming soon"><b>${esc(name)}</b>${lock}</div>`;
+    const T = ALL_TOPICS[id], art = `<svg class="wl-art2" viewBox="0 0 160 92" aria-hidden="true">${ART[id] || ''}</svg>`;
+    if (!T) return `<div class="wl-subj off" aria-disabled="true" title="Coming soon"><span class="wl-pic">${art}<span class="wl-lockb">${lock}</span></span><b>${esc(name)}</b></div>`;
     const sc = T.reduce((a, t) => { const x = secScore(t.Q); a.done += x.done; a.n += x.n; return a; }, { done: 0, n: 0 }), pc = sc.n ? 100 * sc.done / sc.n : 0, cur = id === S.course;
-    return `<button class="wl-subj${cur ? ' cur' : ''}" data-act="subject" data-id="${id}"${cur ? ' aria-current="true"' : ''}><b>${esc(name)}</b>${teacher ? '' : `<span class="wl-bar" aria-label="${Math.round(pc)}% done"><i style="width:${pc.toFixed(1)}%"></i></span>`}</button>`;
+    return `<button class="wl-subj${cur ? ' cur' : ''}" data-act="subject" data-id="${id}"${cur ? ' aria-current="true"' : ''}><span class="wl-pic">${art}</span><b>${esc(name)}</b>${teacher ? '' : `<span class="wl-bar" aria-label="${Math.round(pc)}% done"><i style="width:${pc.toFixed(1)}%"></i></span>`}</button>`;
   }).join('');
   const q = quoteOfDay();
   return `<div class="wl">
