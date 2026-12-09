@@ -6,9 +6,15 @@
   const keyOf = { progress: 'user_id', docs: 'path', profiles: 'id' };
   function q(table) {
     const f = [];
-    let single = false, upsertRow = null;
+    let single = false, upsertRow = null, patch = null;
     const run = async () => {
       const s = sess(); const d = load();
+      if (patch) {
+        if (!s) return { error: { message: 'not signed in' } };
+        const id = (f.find(x => x[0] === 'id') || [])[2]; if (id !== s.user.id) return { error: { message: 'rls' } };
+        const i = d[table].findIndex(r => r.id === id); if (i >= 0) Object.assign(d[table][i], patch); else d[table].push({ id, ...patch });
+        store(d); window.__patched = patch; return { error: null };
+      }
       if (upsertRow) {
         if (!s) return { error: { message: 'not signed in' } };
         if (table === 'docs' && upsertRow.coll === 'fb' && !window.__mockAdmin) return { error: { message: 'new row violates row-level security policy' } };
@@ -24,7 +30,7 @@
     };
     const b = {
       select() { return b; }, eq(k, v) { f.push([k, 'eq', v]); return b; }, in(k, v) { f.push([k, 'in', v]); return b; },
-      maybeSingle() { single = true; return run(); }, upsert(row) { upsertRow = row; return run(); },
+      maybeSingle() { single = true; return run(); }, upsert(row) { upsertRow = row; return run(); }, update(row) { patch = row; return b; },
       then(res, rej) { return run().then(res, rej); }
     };
     return b;
@@ -35,6 +41,14 @@
         auth: {
           getSession: async () => ({ data: { session: sess() } }),
           signInWithOAuth: async () => { localStorage.setItem('mock-session', JSON.stringify(window.__mockUser)); location.href = '/'; return { error: null }; },
+          onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
+          signInWithPassword: async ({ email, password }) => {
+            if (password !== 'rightpass1') return { error: { message: 'Invalid login credentials' } };
+            localStorage.setItem('mock-session', JSON.stringify(window.__mockUser)); return { error: null };
+          },
+          signUp: async ({ email }) => ({ data: { user: { id: 'n', identities: [{}] }, session: null }, error: null }),
+          resetPasswordForEmail: async () => ({ error: null }),
+          updateUser: async () => ({ error: null }),
           signOut: async () => { localStorage.removeItem('mock-session'); return { error: null }; }
         },
         from: q,

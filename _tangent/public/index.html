@@ -75,6 +75,23 @@ body.signin #view{flex:1; display:flex}
 .si-foot a{color:var(--ink)}
 @media (max-width:760px){ .si{grid-template-columns:1fr; grid-template-rows:200px auto} .si-art{border-right:0; border-bottom:4px solid #C41E24} .si-main{place-items:start center; padding:36px 24px} }
 @media (prefers-reduced-motion:no-preference){ .si-curve{stroke-dasharray:1; animation:siDraw 1.2s cubic-bezier(.3,.6,.2,1) backwards} .si-tan{stroke-dasharray:1; animation:siDraw .8s cubic-bezier(.3,.6,.2,1) .8s backwards} .si-pt{animation:siPop .35s ease 1.4s backwards} @keyframes siDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} @keyframes siPop{from{opacity:0; transform:scale(.3)}} .si-pt{transform-box:fill-box; transform-origin:center} }
+/* Email sign-in */
+.si-or{width:100%; display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; margin:4px 0}
+.si-or::before,.si-or::after{content:""; flex:1; height:1px; background:var(--line)}
+.ef{width:100%; display:grid; gap:10px}
+.fld{display:grid; gap:5px; font-size:14px; font-weight:600}
+.inp{width:100%; min-height:46px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:400 16px var(--f-body)}
+.inp:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(13,35,71,.12)}
+.ef .btn{margin-top:4px}
+.ef-links{width:100%; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.note{color:var(--good); font-size:14px}
+/* School picker */
+.sch{position:relative}
+.sch-list{position:absolute; z-index:5; left:0; right:0; top:calc(100% + 6px); margin:0; padding:6px; list-style:none; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(13,35,71,.12); max-height:320px; overflow:auto}
+.sch-list li{padding:9px 10px; border-radius:7px; cursor:pointer; display:grid; line-height:1.3}
+.sch-list li small{color:var(--muted); font-size:13px}
+.sch-list li[aria-selected="true"]{background:#EAF0F7}
+.sch-list li.none{cursor:default; color:var(--muted)}
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 </style>
 <style>#nl-badge-frame,.nl-badge{display:none!important}</style>
@@ -94,7 +111,7 @@ body.signin #view{flex:1; display:flex}
   const $view = document.getElementById('view');
   const q = new URLSearchParams(location.search), wantAccount = q.has('account'), paid = q.has('paid');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const show = html => { $view.innerHTML = html; };
+  const show = html => { document.body.classList.remove('signin'); $view.innerHTML = html; };
   const busy = msg => show(`<div class="center"><div class="spin"></div><span>${esc(msg)}</span></div>`);
   const fail = msg => show(`<div class="panel"><h2>Something Went Wrong</h2><p class="err">${esc(msg)}</p><div class="row"><button class="btn btn-ghost" onclick="location.reload()">Try Again</button></div></div>`);
   const cadence = c => ({ DAILY: 'day', WEEKLY: 'week', EVERY_TWO_WEEKS: 'fortnight', THIRTY_DAYS: '30 days', SIXTY_DAYS: '60 days', NINETY_DAYS: '90 days', MONTHLY: 'month', EVERY_TWO_MONTHS: '2 months', QUARTERLY: 'quarter', EVERY_FOUR_MONTHS: '4 months', EVERY_SIX_MONTHS: '6 months', ANNUAL: 'year', EVERY_TWO_YEARS: '2 years' }[c] || 'period');
@@ -107,8 +124,12 @@ body.signin #view{flex:1; display:flex}
   localStorage.setItem('tangent-config', JSON.stringify(cfg));
   const sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
 
+  let recovery = false; sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') recovery = true; });
+  const fromLink = q.has('code') || /access_token|error_description/.test(location.hash);
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return signedOut();
+  if (fromLink) history.replaceState(null, '', location.pathname + (wantAccount ? '?account' : ''));
+  if (!session) return signedOut(fromLink ? 'Sign in to continue.' : '');
+  if (recovery || (fromLink && localStorage.getItem('tangent-reset'))) return newPassword();
 
   async function signIn() {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' + (wantAccount ? '?account' : '') } });
@@ -121,8 +142,7 @@ body.signin #view{flex:1; display:flex}
     for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^tangent/.test(k) && k !== 'tangent-config') localStorage.removeItem(k); }
     location.replace('/');
   }
-  function signedOut() {
-    document.body.classList.add('signin');
+  function signedOut(note) {
     show(`<div class="si">
       <div class="si-art" aria-hidden="true"><svg viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet"><path class="si-curve" pathLength="1" d="M-40 264.1 L-30 250.0 L-20 235.9 L-10 222.0 L0 208.5 L10 195.6 L20 183.4 L30 172.2 L40 162.0 L50 153.0 L60 145.4 L70 139.2 L80 134.6 L90 131.5 L100 130.1 L110 130.3 L120 132.2 L130 135.8 L140 140.9 L150 147.5 L160 155.5 L170 164.9 L180 175.4 L190 186.9 L200 199.4 L210 212.5 L220 226.1 L230 240.1 L240 254.2 L250 268.2 L260 282.0 L270 295.4 L280 308.1 L290 320.0 L300 331.0 L310 340.8 L320 349.4 L330 356.6 L340 362.3 L350 366.5 L360 369.1 L370 370.0 L380 369.3 L390 366.9 L400 362.9 L410 357.3 L420 350.3 L430 341.8 L440 332.1 L450 321.3 L460 309.5 L470 296.8 L480 283.5 L490 269.8 L500 255.7 L510 241.6 L520 227.6 L530 214.0 L540 200.8"/><path class="si-tan" pathLength="1" d="M-40 198.9 L270 30.7"/><circle class="si-pt" cx="70" cy="139.2" r="7"/></svg></div>
       <div class="si-main">
@@ -131,12 +151,145 @@ body.signin #view{flex:1; display:flex}
           <h1>Tangent</h1>
           <p class="lede">HSC maths, sorted by topic.</p>
           <button class="btn google" id="g"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue With Google</button>
+          <div class="si-or">or</div>
+          <form class="ef" id="ef" novalidate>
+            <label class="fld" id="nameF" hidden>Name<input class="inp" id="nm" autocomplete="name"></label>
+            <label class="fld">Email<input class="inp" id="em" type="email" autocomplete="email" required></label>
+            <label class="fld" id="pwF">Password<input class="inp" id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+            <p class="err" id="ee" hidden></p><p class="note" id="en" hidden></p>
+            <button class="btn btn-primary" id="es">Sign In</button>
+          </form>
+          <div class="ef-links"><button class="link" id="mode">Create an Account</button><button class="link" id="forgot">Forgot Password?</button></div>
           <p class="muted si-foot">Powered by <a href="https://vertexacademics.com.au">Vertex Academics</a></p>
         </div>
       </div>
     </div>`);
+    document.body.classList.add('signin');
     document.getElementById('g').onclick = signIn;
     googleButton();
+    emailForm(note);
+  }
+
+  // Email and password: sign in, create an account, or get a reset link.
+  function nice(m) { return /invalid login/i.test(m) ? 'Wrong email or password.'
+    : /already registered|already exists/i.test(m) ? 'There is already an account with this email. Sign in instead.'
+    : /not confirmed/i.test(m) ? 'Confirm your email first. The link is in your inbox.'
+    : /rate limit|too many/i.test(m) ? 'Too many tries. Wait a few minutes and try again.'
+    : /password.*(6|8|characters|weak)/i.test(m) ? 'Use a password with at least 8 characters.' : m; }
+  function emailForm(note) {
+    let mode = 'in';
+    const $ = id => document.getElementById(id), f = $('ef');
+    const msg = (err, ok) => { $('ee').hidden = !err; $('ee').textContent = err || ''; $('en').hidden = !ok; $('en').textContent = ok || ''; };
+    const set = m => {
+      mode = m; msg('', '');
+      $('nameF').hidden = m !== 'up'; $('pwF').hidden = m === 'reset';
+      $('pw').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+      $('es').textContent = m === 'up' ? 'Create Account' : m === 'reset' ? 'Send Reset Link' : 'Sign In';
+      $('mode').textContent = m === 'in' ? 'Create an Account' : 'Back to Sign In';
+      $('forgot').hidden = m !== 'in';
+    };
+    if (note) msg('', note);
+    $('mode').onclick = () => set(mode === 'in' ? 'up' : 'in');
+    $('forgot').onclick = () => set('reset');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const email = $('em').value.trim(), password = $('pw').value, name = $('nm').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg('Enter your email address.');
+      if (mode === 'up' && !name) return msg('Enter your name.');
+      if (mode !== 'reset' && password.length < (mode === 'up' ? 8 : 1)) return msg(mode === 'up' ? 'Use a password with at least 8 characters.' : 'Enter your password.');
+      const b = $('es'), label = b.textContent; b.disabled = true; b.textContent = 'One Moment…'; msg('', '');
+      try {
+        if (mode === 'in') {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          return go();
+        }
+        if (mode === 'up') {
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/' } });
+          if (error) throw error;
+          if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('already registered');
+          if (data && data.session) return go();
+          set('in'); $('em').value = email; return msg('', 'Check your email for a link to confirm your account, then sign in.');
+        }
+        localStorage.setItem('tangent-reset', '1');
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+        if (error) throw error;
+        set('in'); $('em').value = email; msg('', 'If there is an account for this email, a reset link is on its way.');
+      } catch (err) { msg(nice(err.message || String(err))); }
+      finally { b.disabled = false; if (b.textContent === 'One Moment…') b.textContent = label; }
+    };
+  }
+
+  // After a password reset link: choose a new password.
+  function newPassword() {
+    show(`<h1>New Password</h1>
+      <form class="panel" id="np" novalidate>
+        <label class="fld">New Password<input class="inp" id="p1" type="password" autocomplete="new-password" minlength="8" required autofocus></label>
+        <p class="err" id="e" hidden></p>
+        <button class="btn btn-primary" id="sv">Save Password</button>
+      </form>`);
+    document.getElementById('np').onsubmit = async ev => {
+      ev.preventDefault();
+      const pw = document.getElementById('p1').value, el = document.getElementById('e'), b = document.getElementById('sv');
+      if (pw.length < 8) { el.hidden = false; el.textContent = 'Use a password with at least 8 characters.'; return; }
+      b.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) { b.disabled = false; el.hidden = false; el.textContent = nice(error.message); return; }
+      localStorage.removeItem('tangent-reset'); go();
+    };
+  }
+
+  // Asked once: which school the student goes to. Type to search every NSW high school, central school and school for specific purposes.
+  var SCHOOLS = null;
+  function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  async function askSchool(a, then) {
+    show(`<h1>Which School Do You Go To?</h1>
+      <div class="panel">
+        <div class="sch">
+          <label class="fld" for="si">School</label>
+          <input class="inp" id="si" role="combobox" aria-expanded="false" aria-controls="sl" aria-autocomplete="list" autocomplete="off" placeholder="Start typing your school" autofocus>
+          <ul class="sch-list" id="sl" role="listbox" hidden></ul>
+        </div>
+        <p class="err" id="e" hidden></p>
+        <button class="btn btn-primary" id="ok" disabled>Continue</button>
+      </div>`);
+    const inp = document.getElementById('si'), list = document.getElementById('sl'), okb = document.getElementById('ok'), err = document.getElementById('e');
+    if (!SCHOOLS) try { SCHOOLS = (await (await fetch('/schools.json')).json()).map(([n, sub]) => ({ n, sub, k: norm(n + ' ' + sub) })); } catch (e) { SCHOOLS = []; }
+    let hits = [], at = -1, pick = null;
+    const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+    const paint = () => {
+      list.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i === at}">${h.own ? `Use “${esc(h.n)}”<small>My school isn't listed</small>` : `${esc(h.n)}<small>${esc(h.sub)}</small>`}</li>`).join('')
+        : '<li class="none">Keep typing your school’s name</li>';
+      list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      if (at >= 0) { inp.setAttribute('aria-activedescendant', 'o' + at); const li = document.getElementById('o' + at); if (li) { if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight; } }
+    };
+    const search = () => {
+      pick = null; okb.disabled = true; err.hidden = true;
+      const t = norm(inp.value); if (t.length < 2) { hits = []; at = -1; close(); return; }
+      const words = t.split(' ');
+      hits = SCHOOLS.filter(x => words.every(w => x.k.includes(w)))
+        .sort((x, y) => (norm(y.n).startsWith(t) - norm(x.n).startsWith(t)) || x.n.localeCompare(y.n)).slice(0, 8);
+      if (inp.value.trim().length >= 3) hits.push({ n: inp.value.trim(), sub: '', own: true });
+      at = hits.length && !hits[0].own ? 0 : -1; paint();
+    };
+    const choose = i => { const h = hits[i]; if (!h) return; pick = h; inp.value = h.own ? h.n : `${h.n}, ${h.sub}`; close(); okb.disabled = false; okb.focus(); };
+    inp.oninput = search;
+    inp.onkeydown = e => {
+      if (list.hidden && e.key !== 'ArrowDown') return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) return search(); at = Math.min(hits.length - 1, at + 1); paint(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at - 1); paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (at >= 0) choose(at); }
+      else if (e.key === 'Escape') close();
+    };
+    list.onmousedown = e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(+li.dataset.i); } };
+    inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) close(); }, 120);
+    okb.onclick = async () => {
+      if (!pick) return;
+      okb.disabled = true; okb.textContent = 'Saving…';
+      const { error } = await sb.from('profiles').update({ school: pick.n, school_suburb: pick.own ? null : pick.sub }).eq('id', a.user.id);
+      if (error) { okb.disabled = false; okb.textContent = 'Continue'; err.hidden = false; err.textContent = 'Could not save your school. Try again.'; return; }
+      then();
+    };
   }
 
   // Google's own button signs in on this site, so Google names tangent.vertexacademics.com.au rather than the Supabase address.
@@ -258,6 +411,7 @@ body.signin #view{flex:1; display:flex}
     busy(paid ? 'Confirming Your Payment' : 'Checking Your Account');
     try {
       const a = await enter(fresh); if (!a) return;
+      if (a.askSchool && !a.isAdmin) return askSchool(a, () => { a.askSchool = false; go(fresh); });
       if (a.ok) {
         await loadProgress(a);
         if (wantAccount) return account(a);

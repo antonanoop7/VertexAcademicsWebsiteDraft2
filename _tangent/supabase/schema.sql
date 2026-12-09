@@ -87,3 +87,7 @@ grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.progress to authenticated;
 grant select, insert, update on public.docs to authenticated;
 grant execute on function public.is_admin() to authenticated, service_role;
+
+-- The school each student picks the first time they sign in.
+alter table public.profiles add column if not exists school text;
+alter table public.profiles add column if not exists school_suburb text;
