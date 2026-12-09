@@ -9358,7 +9358,7 @@ function vCourse(){
     return `<button class="yrow trow" style="--i:${i}" data-act="ytopicgo" data-id="${t.id}"><span class="yrow-l"><span class="tname">${esc(t.name)}</span></span><span class="tcount num">${t.Q.length}</span>${teacher ? '' : `<span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`; };
   const lw = teacher ? null : lastWorked();
   const cont = lw ? `<section class="rail-box" aria-labelledby="cont-h"><h2 id="cont-h">Continue</h2>
-      <p><strong>${esc(lw.sec ? lw.sec.name : lw.T.name)}</strong><br><span class="muted">${secScore(lw.qs).done}/${lw.qs.length} done</span></p>
+      <p><strong>${esc(lw.sec ? lw.sec.name : lw.T.name)}</strong></p>
       ${lw.next ? `<button class="btn btn-primary" data-act="yopen" data-id="${lw.next.id}">Next question</button>` : `<button class="btn btn-ghost" data-act="ytopicgo" data-id="${lw.T.id}">Choose a section</button>`}</section>` : '';
   const exam = `<section class="rail-box" aria-labelledby="ex-h"><h2 id="ex-h">Practice exam</h2>
       
@@ -9401,7 +9401,6 @@ function vWelcome(){
       <p class="wl-sk">Streak</p>
       <p class="wl-sn"><b class="num">${st.n}</b> ${st.n === 1 ? 'day' : 'days'}</p>
       <ol class="wl-week" aria-label="This week">${week}</ol>
-      ${st.today || st.n ? `<p class="wl-note">` : ""}${st.today ? 'Done for today.' : st.n ? 'One question today keeps it going.' : ''}${st.today || st.n ? '</p>' : ''}
     </section>`;
   const SUBJ = [['y9', 'Year 9 Mathematics', 'Stage 5'], ['y10', 'Year 10 Mathematics', 'Stage 5'], ['std', 'Mathematics Standard', 'HSC'], ['adv', 'Mathematics Advanced', 'HSC'], ['ext1y12', 'Mathematics Extension 1', 'HSC']];
   const lock = `<svg class="wl-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none"/></svg>`;
@@ -9462,8 +9461,7 @@ function vY12Home(){
     <header class="yhead"><h1>${esc(YT.name)}</h1>
       
       ${teacher ? '' : `<div class="overall" role="img" aria-label="${all.got} of ${all.max} marks">
-        <div class="segbar">${YT.TYPES.map(t => { const sc = secScore(typeQs(t.id)); return `<span style="flex:${sc.max}" title="${esc(t.name)}: ${sc.got}/${sc.max}"><span style="width:${Math.round(100 * sc.got / sc.max)}%"></span></span>`; }).join('')}</div>
-        <p class="muted num" style="font-size:13px">${all.got}/${all.max} marks, ${all.done} of ${all.n} questions done</p></div>`}</header>
+        <div class="segbar">${YT.TYPES.map(t => { const sc = secScore(typeQs(t.id)); return `<span style="flex:${sc.max}" title="${esc(t.name)}: ${sc.got}/${sc.max}"><span style="width:${Math.round(100 * sc.got / sc.max)}%"></span></span>`; }).join('')}</div></div>`}</header>
     <section class="lesson-row" aria-labelledby="yl">
       <div><h2 id="yl">${esc(YT.LESSON.hero || YT.LESSON.title)}</h2><p class="muted num">${YT.LESSON.mins} min</p></div>
       <button class="btn ${lessonDone() ? 'btn-ghost' : 'btn-primary'}" data-act="ylesson">${lessonDone() ? 'Read again' : 'Read the lesson'}</button>
@@ -9479,7 +9477,7 @@ function vYType(){
   return `<div class="narrow">
     <button class="link back" data-act="ytopicgo" data-id="${YT.id}">‹ ${esc(YT.name)}</button>
     <header class="yhead"><h1 class="ytitle">${esc(t.name)}</h1><p class="lede num">${qs.length} questions</p>
-      ${teacher ? '' : (() => { const sc = secScore(qs); return `<div class="yprog">${secBar(sc, 'wide')}<span class="muted num" style="font-size:13px">${sc.got}/${sc.max} marks</span></div>`; })()}</header>
+      ${teacher ? '' : (() => { const sc = secScore(qs); return `<div class="yprog">${secBar(sc, 'wide')}</div>`; })()}</header>
     <div class="qacts">${teacher ? '' : `<button class="btn btn-primary" data-act="yopen" data-id="${(next || qs[0]).id}">${!qs.some(q => markOf(q.id) != null) ? 'Start' : next ? 'Continue' : 'Start again'}</button>`}<button class="btn btn-ghost" data-act="yqlist" aria-expanded="${!!S.yqlist}">${S.yqlist ? 'Hide question list' : 'Question list'}</button></div>
     ${S.yqlist ? `<div class="card ylist">${qs.map(q => `<button class="yrow" data-act="yopen" data-id="${q.id}"><span class="num">${esc(q.src.replace(/^HSC\s*/, ''))}</span><span class="yrow-r">${teacher ? '' : stPill(q.id)}${diffTag(q.d)}<span class="chev" aria-hidden="true">›</span></span></button>`).join('')}</div>` : ''}
   </div>`;
