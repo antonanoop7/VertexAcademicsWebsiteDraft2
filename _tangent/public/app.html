@@ -681,6 +681,9 @@ body{overflow-x:clip}
 .wl-date{font-size:14px; color:#AFC0D6; font-weight:500}
 .wl-hi h1{font-size:clamp(32px, 6vw, 52px); font-weight:700; letter-spacing:-0.03em; line-height:1.05; margin-top:6px}
 .wl-sub{margin-top:10px; color:#C9D5E6; font-size:16px}
+.wl-quote{margin:26px 0 0; padding-left:14px; border-left:3px solid #C41E24; max-width:52ch}
+.wl-quote blockquote{margin:0; font-size:17px; line-height:1.45; color:#fff}
+.wl-quote figcaption{margin-top:6px; font-size:13px; color:#AFC0D6}
 .wl-streak{background:#15305A; border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:18px 20px; display:grid; gap:14px; box-shadow:0 10px 30px rgba(4,12,28,.35)}
 .wl-sn{display:flex; align-items:baseline; gap:10px}
 .wl-sn b{font-size:48px; line-height:1; font-weight:700; letter-spacing:-0.03em}
@@ -9350,6 +9353,8 @@ function streakInfo(){
   const first = S.days.length ? S.days.slice().sort()[0] : null;
   return { n, today: set.has(today), total: set.size, first, strip };
 }
+const QUOTES = [["Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding.", "William Thurston"], ["The only way to learn mathematics is to do mathematics.", "Paul Halmos"], ["Pure mathematics is, in its way, the poetry of logical ideas.", "Albert Einstein"], ["Do not worry about your difficulties in mathematics. I can assure you mine are still greater.", "Albert Einstein"], ["Mathematics is the art of giving the same name to different things.", "Henri Poincaré"], ["Young man, in mathematics you don't understand things. You just get used to them.", "John von Neumann"], ["We must know. We will know.", "David Hilbert"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Well begun is half done.", "Aristotle"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["The essence of mathematics lies in its freedom.", "Georg Cantor"], ["Life is good for only two things: discovering mathematics and teaching mathematics.", "Siméon Poisson"], ["Mathematics is the queen of the sciences.", "Carl Friedrich Gauss"], ["Genius is one per cent inspiration, ninety-nine per cent perspiration.", "Thomas Edison"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["I've failed over and over and over again in my life. And that is why I succeed.", "Michael Jordan"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The beautiful thing about learning is that nobody can take it away from you.", "B.B. King"], ["Mathematics is the music of reason.", "James Joseph Sylvester"], ["Problems worthy of attack prove their worth by fighting back.", "Piet Hein"], ["Hard work beats talent when talent doesn't work hard.", "Tim Notke"], ["Don't watch the clock; do what it does. Keep going.", "Sam Levenson"], ["It is not enough to have a good mind; the main thing is to use it well.", "René Descartes"], ["Somewhere, something incredible is waiting to be known.", "Sharon Begley"], ["Mathematics, rightly viewed, possesses not only truth, but supreme beauty.", "Bertrand Russell"], ["Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing.", "Pelé"], ["Mathematics is the most beautiful and most powerful creation of the human spirit.", "Stefan Banach"], ["Mathematics is not a careful march down a well-cleared highway, but a journey into a strange wilderness.", "W. S. Anglin"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Practice is the best of all instructors.", "Publilius Syrus"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["Without mathematics, there's nothing you can do. Everything around you is mathematics.", "Shakuntala Devi"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["The roots of education are bitter, but the fruit is sweet.", "Aristotle"], ["In mathematics the art of proposing a question must be held of higher value than solving it.", "Georg Cantor"], ["Go down deep enough into anything and you will find mathematics.", "Dean Schlicter"], ["Mathematics knows no races or geographic boundaries; for mathematics, the cultural world is one country.", "David Hilbert"], ["The most beautiful thing we can experience is the mysterious.", "Albert Einstein"]];
+function quoteOfDay(){ const d = new Date(); const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return QUOTES[((n * 7) % QUOTES.length + QUOTES.length) % QUOTES.length]; } // same quote all day, a new one at local midnight
 function vWelcome(){
   const teacher = S.role === 'teacher', c = courseOf(), nm = firstName(), h = new Date().getHours();
   const hi = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + esc(nm) : '');
@@ -9376,7 +9381,7 @@ function vWelcome(){
   return `<div class="wl">
     <section class="wl-hero">${art}
       <div class="wl-in">
-        <div class="wl-hi"><p class="wl-date">${esc(date)}</p><h1>${hi}</h1><p class="wl-sub">${teacher ? 'Teacher view' : esc(c.name)}</p></div>
+        <div class="wl-hi"><p class="wl-date">${esc(date)}</p><h1>${hi}</h1><p class="wl-sub">${teacher ? 'Teacher view' : esc(c.name)}</p>${(q => `<figure class="wl-quote"><blockquote>${esc(q[0])}</blockquote><figcaption>${esc(q[1])}</figcaption></figure>`)(quoteOfDay())}</div>
         ${streakCard}
       </div>
     </section>
@@ -9732,7 +9737,7 @@ function renderChrome(){
 const TC_SMALL = new Set('a an the and but or nor for of on in at to by with from as per via vs into onto than'.split(' '));
 const TC_KEEP = new Set('am pm sin cos tan sec cosec cot ln log exp lim dx dy dt cm mm km kg ml m s e x y n i j k r t vs e.g. i.e.'.split(' '));
 const TC_SEL = 'h1,h2,h3,h4,h5,button,label,.muted,.lede,.kicker,.eyebrow,.srclabel,.mtag,.watch .head,.pg-sub,.tname,.xsize-t,.thead span,.qmarks,.rail-box p,.aihead-t,.aihead-s,.pg-stats span,.pg-axis,.pg-key,.pg-empty p,.toggle,.st-pill,.tcount,.tmarks,a.btn,.ytop-t,.xrunbar span,.xsechead p,.paperbar span,.xnote,.xrpart-h span,.chkres,.quota';
-const TC_SKIP = '.stem,.given,.prose,.opt,.solline,.qfig,.xpage,.xpv,.xtex,.xfig,mjx-container,svg,code,textarea,input,select,.aimsg,.texblock';
+const TC_SKIP = '.wl-quote,.stem,.given,.prose,.opt,.solline,.qfig,.xpage,.xpv,.xtex,.xfig,mjx-container,svg,code,textarea,input,select,.aimsg,.texblock';
 function tcWord(w, first){
   const m = /^([("'“‘]*)([A-Za-z][A-Za-z'’-]*)([^A-Za-z]*)$/.exec(w); if (!m) return w;
   const [, pre, core, post] = m; if (/[A-Z]/.test(core.slice(1).replace(/-[A-Z]/g, ''))) return w;
