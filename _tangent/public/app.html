@@ -724,6 +724,9 @@ body{overflow-x:clip}
 @media (hover:hover){ .tcard:not(.off):hover,.wl-subj:not(.off):hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
 .tcard:not(.off):active,.wl-subj:not(.off):active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
 /* Topic layout toggle and grid */
+.fbopts{list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px}
+.fbopts li{display:flex; gap:12px; align-items:baseline; font-family:var(--f-paper); font-size:17px}
+.fbl{font-family:var(--f-body); font-size:13px; font-weight:600; color:var(--muted); width:16px}
 .tv-tog{position:relative}
 .tv-tog::before{content:""; position:absolute; top:3px; left:3px; width:36px; height:32px; border-radius:7px; background:#0D2347; transition:transform .28s cubic-bezier(.3,.7,.2,1)}
 .tv-tog[data-v="list"]::before{transform:translateX(36px)}
@@ -9660,6 +9663,24 @@ function vMyFeedback(q){
       ${f ? `<div class="teacherfb"><p class="head">Teacher feedback${typeof f.mark === 'number' ? ` · ${f.mark}/${x.of || 3}` : ''}</p><p style="white-space:pre-wrap">${esc(f.text)}</p></div>` : ''}
     </div>`; }).join('')}</section>`;
 }
+/* One sent question on its own: the question, what was sent, and the teacher's feedback. */
+function vYfb(){
+  const q = getQ(S.yq); if (!q) return vCourse();
+  const opts = q.mc ? `<ol class="fbopts">${q.mc.o.map((o, j) => `<li><span class="fbl">${'ABCD'[j]}</span><span>${inline(o)}</span></li>`).join('')}</ol>` : '';
+  return `<div class="narrow">
+    <div class="ytop"><button class="iconbtn" data-act="fbback" aria-label="Back">‹</button><span class="ytop-t">Teacher feedback</span></div>
+    <section class="card hscq" aria-labelledby="fb-stem">
+      <div class="paperbar"><span class="srclabel">${esc(srcLabel(q.src))}</span><span class="qmarks num">${q.m} mark${q.m === 1 ? '' : 's'}</span></div>
+      ${q.given ? `<div class="given">${inline(q.given)}</div>` : ''}
+      <div class="prose stem" id="fb-stem"><p>${inline(q.q)}</p></div>
+      ${q.tex ? `<div class="texblock">${md(q.tex)}</div>` : ''}
+      ${q.fig ? `<figure class="qfig">${q.fig}</figure>` : ''}
+      ${q.after ? `<div class="prose stem"><p>${inline(q.after)}</p></div>` : ''}
+      ${opts}
+    </section>
+    ${vMyFeedback(q)}
+  </div>`;
+}
 function unseenFb(){ const seen = S.y12.seenFb || {}; return Object.keys(CAP.myFb).filter(sid => CAP.mySubs[sid] && (!seen[sid] || seen[sid] < CAP.myFb[sid].at)); }
 function markFbSeen(){ S.y12.seenFb = S.y12.seenFb || {}; Object.keys(CAP.myFb).forEach(sid => { S.y12.seenFb[sid] = CAP.myFb[sid].at; }); save(); render(); }
 function vMySubsCard(){
@@ -9667,7 +9688,7 @@ function vMySubsCard(){
   const items = Object.entries(CAP.mySubs).sort((a, b) => b[1].at - a[1].at), unseen = unseenFb();
   if (!items.length) return '';
   return `<section aria-labelledby="yms" class="ygroup"><div class="sendhead"><h3 id="yms">Sent to your teacher</h3>${unseen.length ? `<button class="link" data-act="fbseen">Mark read</button>` : ''}</div>
-    <div class="card ylist">${items.slice(0, 5).map(([sid, x]) => { const f = CAP.myFb[sid], q = getQ(x.qid); return `<button class="yrow" data-act="yopen" data-id="${esc(x.qid)}"><span class="num">${esc((q ? q.src : x.src).replace(/^HSC\s*/, ''))}</span><span class="yrow-r"><span class="st-pill ${f ? 'st-got' : 'st-part'}">${f ? 'Feedback ready' + (unseen.includes(sid) ? ' · new' : '') : 'Awaiting feedback'}</span><span class="chev" aria-hidden="true">›</span></span></button>`; }).join('')}</div>
+    <div class="card ylist">${items.slice(0, 5).map(([sid, x]) => { const f = CAP.myFb[sid], q = getQ(x.qid); return `<button class="yrow" data-act="yfb" data-id="${esc(x.qid)}"><span class="num">${esc((q ? q.src : x.src).replace(/^HSC\s*/, ''))}</span><span class="yrow-r"><span class="st-pill ${f ? 'st-got' : 'st-part'}">${f ? 'Feedback ready' + (unseen.includes(sid) ? ' · new' : '') : 'Awaiting feedback'}</span><span class="chev" aria-hidden="true">›</span></span></button>`; }).join('')}</div>
   </section>`;
 }
 
@@ -9762,7 +9783,7 @@ async function sendFeedback(uid, sid){
 function renderChrome(){
   $('#course').innerHTML = COURSE_MENU.map(c => `<option value="${c.id}" ${c.id === S.course ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   $('#asStudent').setAttribute('aria-pressed', S.role === 'student'); $('#asTeacher').setAttribute('aria-pressed', S.role === 'teacher');
-  const learn = ['home', 'topic', 'ytype', 'yq', 'ylesson'].includes(S.view);
+  const learn = ['home', 'topic', 'ytype', 'yq', 'ylesson', 'yfb'].includes(S.view);
   $('#nav').innerHTML = `<button data-act="home" ${learn ? 'aria-current="page"' : ''}>${S.role === 'teacher' ? 'Topics' : 'Learn'}</button><button data-act="exam" ${S.view === 'exam' || S.view === 'exrun' ? 'aria-current="page"' : ''}>Practice exam</button>` + (S.role === 'teacher' ? '' : `<button data-act="progress" ${S.view === 'progress' ? 'aria-current="page"' : ''}>Progress</button>`) + (S.role === 'teacher' ? `<button data-act="inbox" ${S.view === 'inbox' ? 'aria-current="page"' : ''}>Submissions${inboxOpenCount() ? ` (${inboxOpenCount()})` : ''}</button>` : '');
 }
 /* Title Case for interface text (headings, buttons, labels, meta lines). Question, solution and lesson text is left alone. */
@@ -9820,6 +9841,7 @@ function render(focus){
   else if (S.view === 'exam') app.innerHTML = vExam();
   else if (S.view === 'exrun') app.innerHTML = vExRun();
   else if (S.view === 'welcome') app.innerHTML = vWelcome();
+  else if (S.view === 'yfb' && S.yq && getQ(S.yq)) app.innerHTML = vYfb();
   else app.innerHTML = vCourse();
   window.typeset(app);
   if (S.view === 'exam' || S.view === 'exrun') exAfterRender();
@@ -9852,6 +9874,8 @@ document.addEventListener('click', e => {
   else if (a === 'ylesson'){ S.y12.lessons = S.y12.lessons || {}; S.y12.lessons[YT.id] = true; save(); go('ylesson'); }
   else if (a === 'ytopicgo'){ morph(b.querySelector('.tname'), () => { setTopic(id); go('topic'); }, () => app.querySelector('.yhead h1')); }
   else if (a === 'ymc'){ const q = getQ(S.yq); S.y12.q[q.id] = { mark: +b.dataset.j === q.mc.a ? 1 : 0, pick: +b.dataset.j, at: Date.now() }; S.yshow = true; markDay(); save(); render(); }
+  else if (a === 'yfb'){ S.fbFrom = S.view; const sids = subsFor(id).map(([sid]) => sid); S.y12.seenFb = S.y12.seenFb || {}; sids.forEach(sid => { if (CAP.myFb[sid]) S.y12.seenFb[sid] = CAP.myFb[sid].at; }); save(); go('yfb', { yq: id }); }
+  else if (a === 'fbback'){ go(S.fbFrom && S.fbFrom !== 'yfb' ? S.fbFrom : 'home'); }
   else if (a === 'yopen'){ const oq = getQ(id); if (oq && oq.topic) setTopic(oq.topic); S.yshow = false; S.yhint = false; go('yq', { yq: id }); }
   else if (a === 'ytype'){ go('ytype', { ytype: id, yqlist: S.ytype === id && S.view !== 'home' && S.view !== 'topic' ? S.yqlist : false }); }
   else if (a === 'ysim'){ newSimilar(); }

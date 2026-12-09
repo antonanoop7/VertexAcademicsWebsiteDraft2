@@ -45,6 +45,8 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok  '
   ok(!(await p.isVisible('#asTeacher')), 'teacher toggle hidden for students');
   ok(await p.isVisible('.acct-btn'), 'account button in header');
   // 4. Do a question, progress is saved to the account
+  ok((await p.textContent('.wl-hero h1')).includes('Stu'), 'home page greets the student by name'); ok(await p.isVisible('.wl-streak'), 'streak shown on home page');
+  await p.click('#nav [data-act="home"]');
   await p.click('[data-act="ytopicgo"][data-id="induction"]'); await p.click('[data-act="ytype"]'); await p.click('[data-act="yopen"]');
   const qid = await p.evaluate(() => S.yq);
   await p.click('[data-act="yself"]'); await p.click('[data-act="ymark"][data-k="2"]');
@@ -64,6 +66,9 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok  '
   await p.evaluate(() => { const db = localStorage.getItem('mock-db'), se = localStorage.getItem('mock-session'); localStorage.clear(); localStorage.setItem('mock-db', db); localStorage.setItem('mock-session', se); });
   await p.goto('https://tangent.test/'); await p.waitForURL('**/app'); await p.waitForSelector('#nav button');
   ok(await p.evaluate(q => markOf(q) === 2, qid), 'progress restored on a new device');
+  await p.click('#nav [data-act="home"]'); await p.waitForSelector('[data-act="yfb"]', { timeout: 15000 }); await p.click('[data-act="yfb"]'); await p.waitForSelector('.subcard', { timeout: 15000 }); await shot('3b-feedback');
+  ok(await p.evaluate(q => S.view === 'yfb' && S.yq === q && !document.querySelector('.qprog') && !!document.querySelector('#fb-stem'), qid), 'sent question opens on its own with its submission');
+  await p.click('[data-act="fbback"]'); ok(await p.evaluate(() => S.view === 'home'), 'back returns to the topic list');
   // 7. Account page
   await p.goto('https://tangent.test/?account'); await p.waitForSelector('#out'); await shot('4-account');
   ok((await p.textContent('.kv')).includes('Active'), 'account page shows subscription');
