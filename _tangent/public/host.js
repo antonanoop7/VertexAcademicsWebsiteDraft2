@@ -14,6 +14,15 @@
     return s;
   });
 
+  // Re-check the account with the server on every open, so removed access or teacher status takes effect straight away.
+  ready.then(s => fetch('/api/enter', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }))
+    .then(r => r.ok ? r.json() : null)
+    .then(a => {
+      if (!a) return;
+      if (!a.ok) { location.replace('/'); return; }
+      if (!!a.isAdmin !== !!me.isAdmin) { localStorage.setItem('tangent-host', JSON.stringify({ ...me, isAdmin: !!a.isAdmin })); location.reload(); }
+    }).catch(() => {});
+
   /* ---------- Progress: every tangent-* key in this browser is saved to the account ---------- */
   const SKIP = new Set(['tangent-config', 'tangent-host']);
   const mine = k => /^tangent/.test(k) && !SKIP.has(k);
