@@ -1,7 +1,7 @@
 // Teachers only: lists the subscription plans in Square with their plan variation IDs, so you can copy the right one
 // into the SQUARE_PLAN_VARIATION_ID setting.
-import { json, userFrom, accessFor, square } from '../lib/shared.mjs';
-export default async (req) => {
+import { safe, json, userFrom, accessFor, square } from '../lib/shared.mjs';
+export default safe(async (req) => {
   const user = await userFrom(req);
   if (!user) return json({ error: 'Not signed in' }, 401);
   const a = await accessFor(user);
@@ -23,5 +23,5 @@ export default async (req) => {
     } while (cursor);
     return json({ variations: out, current: process.env.SQUARE_PLAN_VARIATION_ID || null });
   } catch (e) { return json({ error: e.message }, 502); }
-};
+});
 export const config = { path: '/api/plans' };

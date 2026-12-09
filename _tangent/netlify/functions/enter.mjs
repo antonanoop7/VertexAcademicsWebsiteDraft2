@@ -1,7 +1,7 @@
 // Called after sign-in: records the profile, checks access (teacher, free access or active Square subscription),
 // and on success sets the cookie that lets the browser open /app.
-import { json, userFrom, accessFor, accessCookie, profileUpsert, planInfo, missing } from '../lib/shared.mjs';
-export default async (req) => {
+import { safe, json, userFrom, accessFor, accessCookie, profileUpsert, planInfo, missing } from '../lib/shared.mjs';
+export default safe(async (req) => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   const miss = missing(['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'COOKIE_SECRET']);
   if (miss.length) return json({ error: 'Missing settings: ' + miss.join(', ') }, 500);
@@ -14,5 +14,5 @@ export default async (req) => {
   if (a.ok) return json({ ok: true, isAdmin: a.isAdmin, free: a.free, sub, user }, 200, { 'set-cookie': accessCookie(user.id) });
   let plan = null; try { plan = await planInfo(); } catch (e) { console.error(e); }
   return json({ ok: false, isAdmin: false, sub, plan, user });
-};
+});
 export const config = { path: '/api/enter' };

@@ -167,3 +167,9 @@ export async function profileUpsert(user) {
   try { await sbUpsert('profiles', { id: user.id, email: user.email, name: user.name || null }); } catch (e) { console.error(e); }
 }
 export const missing = keys => keys.filter(k => !env(k));
+
+// Turn a crash into a readable JSON error, so the page can show what went wrong.
+export const safe = fn => async (req, ctx) => {
+  try { return await fn(req, ctx); }
+  catch (e) { console.error(e); return json({ error: 'Server error: ' + String(e && e.message || e).slice(0, 300) }, 500); }
+};
