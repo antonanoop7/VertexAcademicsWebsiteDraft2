@@ -718,6 +718,24 @@ body{overflow-x:clip}
   @keyframes wlDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes wlPop{from{transform:scale(.4); opacity:0}}
 }
+
+/* Topic layout toggle and grid */
+.tv-head{display:flex; align-items:center; justify-content:space-between; gap:16px}
+.tv-tog{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:3px; background:var(--surface); flex:none}
+.tv-tog .iconbtn{width:36px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:none; color:var(--muted); cursor:pointer}
+.tv-tog .iconbtn[aria-pressed="true"]{background:#0D2347; color:#fff}
+.tv-tog svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.tv-tog rect{fill:currentColor; stroke:none}
+.tgrid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); margin-top:12px}
+@media (max-width:559px){ .tgrid{grid-template-columns:repeat(2, 1fr); gap:10px} .tcard{min-height:110px; padding:14px 12px 12px} .tcard .tname{font-size:15px} }
+.tcard{display:flex; flex-direction:column; justify-content:space-between; gap:16px; min-height:118px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 16px 14px; cursor:pointer}
+.tcard:hover{border-color:#0D2347}
+.tcard .tname{font-size:16px; font-weight:600; line-height:1.3}
+.tc-foot{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted)}
+.tc-foot > :first-child{flex:1}
+.tc-meta{font-size:13px; color:var(--muted)}
+.tcard.off{cursor:default; background:transparent; border-style:dashed; color:var(--muted)}
+.tcard.off .tname{font-weight:500}
 </style>
 
 <header class="bar">
@@ -9220,14 +9238,14 @@ topics.forEach(T => {
 /* ---------- State and storage ---------- */
 const KEY = 'tangent-proto-v1';
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.progress) return s; } catch (e) {} return null; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview})); } catch (e) {} }
 const saved = load();
 const S = {
   role: saved && !(window.TANGENT_HOST && !window.TANGENT_HOST.isAdmin) ? saved.role : 'student',
   course: saved && COURSE_MENU.some(c => c.id === saved.course) ? saved.course : COURSE_MENU[0].id,
   y12: saved && saved.y12 ? saved.y12 : { q: {}, chk: {} }, yq: null, yrev: 0, yhint: false,
   up: { qid: null, files: [], urls: [], note: '', busy: false, err: '', msg: '' }, ibf: 'open', fbDraft: {}, fbm: {}, fbEditing: {}, fbBusy: {},
-  days: saved && saved.days ? saved.days : [],
+  days: saved && saved.days ? saved.days : [], tview: saved && saved.tview === 'list' ? 'list' : 'grid',
   view: 'welcome'
 };
 
@@ -9315,8 +9333,10 @@ function lastWorked(){
 function vCourse(){
   const teacher = S.role === 'teacher', c = courseOf();
   const nq = TOPICS.reduce((n, t) => n + t.Q.length, 0);
-  const row = ([yr, id, name]) => { const t = TOPICS.find(x => x.id === id); if (!t) return `<div class="yrow off"><span class="yrow-l"><span>${esc(name)}</span></span><span class="muted" style="font-size:13px">Coming soon</span></div>`;
-    const sc = topicScore(t); return `<button class="yrow trow" data-act="ytopicgo" data-id="${t.id}"><span class="yrow-l"><span class="tname">${esc(t.name)}</span></span><span class="tcount num">${t.Q.length}</span>${teacher ? '' : `<span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`; };
+  const row = ([yr, id, name]) => { const t = TOPICS.find(x => x.id === id); if (!t) return S.tview !== 'list' ? `<div class="tcard off"><span class="tname">${esc(name)}</span><span class="tc-meta">Coming soon</span></div>` : `<div class="yrow off"><span class="yrow-l"><span>${esc(name)}</span></span><span class="muted" style="font-size:13px">Coming soon</span></div>`;
+    const sc = topicScore(t);
+    if (S.tview !== 'list') return `<button class="tcard" data-act="ytopicgo" data-id="${t.id}"><span class="tname">${esc(t.name)}</span>${teacher ? `<span class="tc-meta num">${t.Q.length}</span>` : `<span class="tc-foot">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`;
+    return `<button class="yrow trow" data-act="ytopicgo" data-id="${t.id}"><span class="yrow-l"><span class="tname">${esc(t.name)}</span></span><span class="tcount num">${t.Q.length}</span>${teacher ? '' : `<span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`; };
   const lw = teacher ? null : lastWorked();
   const cont = lw ? `<section class="rail-box" aria-labelledby="cont-h"><h2 id="cont-h">Continue</h2>
       <p><strong>${esc(lw.sec ? lw.sec.name : lw.T.name)}</strong><br><span class="muted">${secScore(lw.qs).done}/${lw.qs.length} done</span></p>
@@ -9325,9 +9345,11 @@ function vCourse(){
       
       <button class="btn btn-ghost" data-act="exam">Build an exam</button></section>`;
   return `<div class="home2">
-    <header class="yhead home-head"><h1>${esc(c.name)}</h1></header>
+    <header class="yhead home-head tv-head"><h1>${esc(c.name)}</h1><div class="tv-tog" role="group" aria-label="Layout">
+      <button class="iconbtn" data-act="tview" data-id="grid" aria-pressed="${S.tview !== 'list'}" title="Grid view"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><span class="sr">Grid view</span></button>
+      <button class="iconbtn" data-act="tview" data-id="list" aria-pressed="${S.tview === 'list'}" title="List view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span class="sr">List view</span></button></div></header>
     <div class="home-main">
-      ${[12, 11].map(yr => `<section class="ygroup" aria-labelledby="yr${yr}"><div class="thead"><h2 id="yr${yr}">Year ${yr}</h2><span class="tcount">Questions</span>${teacher ? '' : '<span class="tmarks">Your marks</span>'}</div><div class="ylist tlist">${TOPIC_PLAN.filter(x => x[0] === yr).map(row).join('')}</div></section>`).join('')}
+      ${[12, 11].map(yr => `<section class="ygroup" aria-labelledby="yr${yr}"><div class="thead"><h2 id="yr${yr}">Year ${yr}</h2>${S.tview === 'list' ? `<span class="tcount">Questions</span>${teacher ? '' : '<span class="tmarks">Your marks</span>'}` : ''}</div><div class="${S.tview === 'list' ? 'ylist tlist' : 'tgrid'}">${TOPIC_PLAN.filter(x => x[0] === yr).map(row).join('')}</div></section>`).join('')}
     </div>
     <aside class="home-rail">${cont}${exam}${teacher ? '' : vMySubsCard()}</aside>
   </div>`;
@@ -9799,6 +9821,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
+  else if (a === 'tview'){ S.tview = id; save(); render(); }
   else if (a === 'subject'){ setCourse(id); save(); go('home'); }
   else if (a === 'exam') go('exam');
   else if (a === 'progress') go('progress');
