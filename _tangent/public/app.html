@@ -9847,12 +9847,15 @@ function render(focus){
   if (S.view === 'yq' && typeof aiAfterRender === 'function') aiAfterRender();
   titleCase(app); titleCase($('#nav'));
   fxAfter(focus, wasAI);
-  if (focus) app.focus();
+  if (focus){ try { app.focus({ preventScroll: true }); } catch (e) { app.focus(); } }
 }
 function markDay(){ const k = dayKey(Date.now()); if (!S.days.includes(k)) S.days.push(k); S.days = S.days.sort().slice(-800); }
 // No page morph: it lagged on some devices. morph() just runs the update.
 function morph(fromEl, update){ update(); }
-function go(view, extra){ Object.assign(S, extra || {}); S.view = view; render(true); window.scrollTo(0, 0); }
+// New page: always start at the very top (Safari can scroll a focused element into view a moment later, so repeat once after paint).
+const toTop = () => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; };
+function go(view, extra){ Object.assign(S, extra || {}); S.view = view; toTop(); render(true); toTop(); requestAnimationFrame(() => { toTop(); setTimeout(toTop, 60); }); }
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
