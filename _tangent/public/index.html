@@ -119,6 +119,8 @@ footer a{color:inherit}
   }
   async function googleButton() {
     if (!cfg.googleClientId) return;
+    // Added to the Home Screen: Google's pop-up can't hand the sign-in back to the app there, so use the full-page sign-in instead.
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches) return;
     try { await loadGsi(); } catch (e) { return; }
     const g = document.getElementById('g'); if (!g || !window.google) return;
     const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
