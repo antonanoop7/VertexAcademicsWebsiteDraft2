@@ -740,6 +740,22 @@ body{overflow-x:clip}
 .wl-subjects .wl-subj b{font-size:18px; padding:0 8px}
 .wl-subjects .wl-bar{margin:auto 8px 0}
 @media (max-width:979px){ .wl-subjects .wl-grid{grid-template-columns:repeat(2, 1fr)} }
+/* Confidence */
+.tv-ttl{display:grid; gap:12px}
+.cf-key{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted)}
+.cf-k{display:inline-flex; align-items:center; gap:6px}
+.cf-k i,.cf-chip i,.cf-opt i{width:9px; height:9px; border-radius:50%; background:var(--c); flex:none}
+.cf-k b{color:var(--ink); font-weight:600}
+.cf-chip{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; width:max-content; font-size:12px; font-weight:600; color:var(--c); background:color-mix(in srgb, var(--c) 10%, #fff); border-radius:999px; padding:3px 9px 3px 7px}
+.trow .yrow-l{gap:6px}
+.cf-pick{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 4px}
+.cf-pick h2{font-size:15px; margin:0}
+.cf-opts{display:flex; flex-wrap:wrap; gap:8px}
+.cf-opt{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:7px 14px 7px 11px; font:500 14px var(--f-body); cursor:pointer; transition:background-color .18s ease, border-color .18s ease, color .18s ease, transform .1s ease}
+.cf-opt:hover{border-color:var(--c)}
+.cf-opt:active{transform:scale(.96)}
+.cf-opt[aria-pressed="true"]{background:var(--c); border-color:var(--c); color:#fff}
+.cf-opt[aria-pressed="true"] i{background:#fff}
 /* Course picker */
 .lvp{max-width:1080px; margin:0 auto; display:grid; gap:24px; justify-items:start}
 .lvp h1{font-size:clamp(30px, 5vw, 44px); letter-spacing:-0.025em; line-height:1.1}
@@ -9324,7 +9340,7 @@ topics.forEach(T => {
 /* ---------- State and storage ---------- */
 const KEY = 'tangent-proto-v1';
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.progress) return s; } catch (e) {} return null; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview, level:S.level})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview, level:S.level, conf:S.conf})); } catch (e) {} }
 const saved = load();
 const S = {
   role: saved && !(window.TANGENT_HOST && !window.TANGENT_HOST.isAdmin) ? saved.role : 'student',
@@ -9332,7 +9348,7 @@ const S = {
   y12: saved && saved.y12 ? saved.y12 : { q: {}, chk: {} }, yq: null, yrev: 0, yhint: false,
   up: { qid: null, files: [], urls: [], note: '', busy: false, err: '', msg: '' }, ibf: 'open', fbDraft: {}, fbm: {}, fbEditing: {}, fbBusy: {},
   days: saved && saved.days ? saved.days : [], tview: saved && saved.tview === 'list' ? 'list' : 'grid',
-  level: saved && saved.level ? saved.level : null, daily: null, dc: false, pickLevel: false,
+  level: saved && saved.level ? saved.level : null, conf: saved && saved.conf ? saved.conf : {}, daily: null, dc: false, pickLevel: false,
   view: 'welcome'
 };
 
@@ -9417,13 +9433,24 @@ function lastWorked(){
   const q = best.T.Q.find(x => x.id === best.id), sec = best.T.TYPES.find(t => t.id === q.type), qs = best.T.ORDER.map(id => best.T.Q.find(x => x.id === id)).filter(x => x && x.type === q.type), next = qs.find(x => markOf(x.id) == null);
   return { T: best.T, sec, next, qs };
 }
+/* ---------- Confidence: each student rates each topic, to track how they're going ---------- */
+const CONF = [[1, 'Not Yet', '#C41E24'], [2, 'Unsure', '#D98A00'], [3, 'Confident', '#2E9E5B'], [4, 'Mastered', '#0D2347']];
+const confOf = id => (S.conf || {})[id] || 0;
+const confChip = id => { const c = CONF.find(x => x[0] === confOf(id)); return c ? `<span class="cf-chip" style="--c:${c[2]}"><i></i>${c[1]}</span>` : ''; };
+function confKey(){
+  const ids = TOPIC_PLAN.map(x => x[1]).filter(id => TOPICS.some(t => t.id === id));
+  return `<div class="cf-key" aria-label="Confidence key">${CONF.map(([n, name, col]) => `<span class="cf-k" style="--c:${col}"><i></i>${name}<b class="num">${ids.filter(id => confOf(id) === n).length}</b></span>`).join('')}</div>`;
+}
+function confPicker(id){
+  return `<section class="cf-pick" aria-labelledby="cf-h"><h2 id="cf-h">Confidence</h2><div class="cf-opts" role="group" aria-labelledby="cf-h">${CONF.map(([n, name, col]) => `<button class="cf-opt" style="--c:${col}" data-act="conf" data-id="${n}" aria-pressed="${confOf(YT.id) === n}"><i></i>${name}</button>`).join('')}</div></section>`;
+}
 function vCourse(){
   const teacher = S.role === 'teacher', c = courseOf();
   const nq = TOPICS.reduce((n, t) => n + t.Q.length, 0);
   const row = ([yr, id, name], i) => { const t = TOPICS.find(x => x.id === id); if (!t) return S.tview !== 'list' ? `<div class="tcard off" style="--i:${i}"><span class="tname">${esc(name)}</span><span class="tc-meta">Coming soon</span></div>` : `<div class="yrow off"><span class="yrow-l"><span>${esc(name)}</span></span><span class="muted" style="font-size:13px">Coming soon</span></div>`;
     const sc = topicScore(t);
-    if (S.tview !== 'list') return `<button class="tcard" style="--i:${i}" data-act="ytopicgo" data-id="${t.id}"><span class="tname">${esc(t.name)}</span>${teacher ? `<span class="tc-meta num">${t.Q.length}</span>` : `<span class="tc-foot">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`;
-    return `<button class="yrow trow" style="--i:${i}" data-act="ytopicgo" data-id="${t.id}"><span class="yrow-l"><span class="tname">${esc(t.name)}</span></span><span class="tcount num">${t.Q.length}</span>${teacher ? '' : `<span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`; };
+    if (S.tview !== 'list') return `<button class="tcard" style="--i:${i}" data-act="ytopicgo" data-id="${t.id}"><span class="tname">${esc(t.name)}</span>${teacher ? '' : confChip(t.id)}${teacher ? `<span class="tc-meta num">${t.Q.length}</span>` : `<span class="tc-foot">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`;
+    return `<button class="yrow trow" style="--i:${i}" data-act="ytopicgo" data-id="${t.id}"><span class="yrow-l"><span class="tname">${esc(t.name)}</span>${teacher ? '' : confChip(t.id)}</span><span class="tcount num">${t.Q.length}</span>${teacher ? '' : `<span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span>`}</button>`; };
   const lw = teacher ? null : lastWorked();
   const cont = lw ? `<section class="rail-box" aria-labelledby="cont-h"><h2 id="cont-h">Continue</h2>
       <p><strong>${esc(lw.sec ? lw.sec.name : lw.T.name)}</strong></p>
@@ -9432,7 +9459,7 @@ function vCourse(){
       
       <button class="btn btn-ghost" data-act="exam">Build an exam</button></section>`;
   return `<div class="home2">
-    <header class="yhead home-head tv-head"><h1>${esc(c.name)}</h1><div class="tv-tog" role="group" aria-label="Layout" data-v="${S.tview === 'list' ? 'list' : 'grid'}">
+    <header class="yhead home-head tv-head"><div class="tv-ttl"><h1>${esc(c.name)}</h1>${teacher ? '' : confKey()}</div><div class="tv-tog" role="group" aria-label="Layout" data-v="${S.tview === 'list' ? 'list' : 'grid'}">
       <button class="iconbtn" data-act="tview" data-id="grid" aria-pressed="${S.tview !== 'list'}" title="Grid view"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><span class="sr">Grid view</span></button>
       <button class="iconbtn" data-act="tview" data-id="list" aria-pressed="${S.tview === 'list'}" title="List view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span class="sr">List view</span></button></div></header>
     <div class="home-main">
@@ -9592,6 +9619,7 @@ function vY12Home(){
       
       ${teacher ? '' : `<div class="overall" role="img" aria-label="${all.got} of ${all.max} marks">
         <div class="segbar">${YT.TYPES.map(t => { const sc = secScore(typeQs(t.id)); return `<span style="flex:${sc.max}" title="${esc(t.name)}: ${sc.got}/${sc.max}"><span style="width:${Math.round(100 * sc.got / sc.max)}%"></span></span>`; }).join('')}</div></div>`}</header>
+    ${teacher ? '' : confPicker(YT.id)}
     <section class="lesson-row" aria-labelledby="yl">
       <div><h2 id="yl">${esc(YT.LESSON.hero || YT.LESSON.title)}</h2><p class="muted num">${YT.LESSON.mins} min</p></div>
       <button class="btn ${lessonDone() ? 'btn-ghost' : 'btn-primary'}" data-act="ylesson">${lessonDone() ? 'Read again' : 'Read the lesson'}</button>
@@ -9996,6 +10024,7 @@ document.addEventListener('click', e => {
   if (a === 'home' && S.view === 'topic' && b.closest('#app')){ const tid = YT && YT.id; morph(app.querySelector('.yhead h1'), () => go('home'), () => app.querySelector(`[data-act="ytopicgo"][data-id="${tid}"] .tname`)); }
   else if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
+  else if (a === 'conf'){ const n = +id; S.conf = Object.assign({}, S.conf); if (S.conf[YT.id] === n) delete S.conf[YT.id]; else S.conf[YT.id] = n; save(); render(); }
   else if (a === 'level'){ S.pickLevel = true; go('welcome'); }
   else if (a === 'levelback'){ S.pickLevel = false; go('welcome'); }
   else if (a === 'setlevel'){ S.level = id; S.pickLevel = false; if (ALL_TOPICS[id]) setCourse(id); save(); go('welcome'); }
