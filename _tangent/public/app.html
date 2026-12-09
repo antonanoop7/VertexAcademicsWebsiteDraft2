@@ -719,6 +719,12 @@ body{overflow-x:clip}
   @keyframes wlPop{from{transform:scale(.4); opacity:0}}
 }
 
+/* Card feel and page morph */
+.tcard,.wl-subj{transition:transform .18s ease, box-shadow .2s ease, border-color .18s ease, background-color .18s ease}
+@media (hover:hover){ .tcard:not(.off):hover,.wl-subj:not(.off):hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
+.tcard:not(.off):active,.wl-subj:not(.off):active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
+::view-transition-group(tg-title){animation-duration:.42s; animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 /* Topic layout toggle and grid */
 .tv-tog{position:relative}
 .tv-tog::before{content:""; position:absolute; top:3px; left:3px; width:36px; height:32px; border-radius:7px; background:#0D2347; transition:transform .28s cubic-bezier(.3,.7,.2,1)}
@@ -9826,24 +9832,33 @@ function render(focus){
   if (focus) app.focus();
 }
 function markDay(){ const k = dayKey(Date.now()); if (!S.days.includes(k)) S.days.push(k); S.days = S.days.sort().slice(-800); }
+// Morph the clicked title into the next page's title (View Transitions), where the browser supports it.
+function morph(fromEl, update, toEl){
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || still || !fromEl){ update(); return; }
+  fromEl.style.viewTransitionName = 'tg-title';
+  const vt = document.startViewTransition(() => { fromEl.style.viewTransitionName = ''; update(); const t = toEl(); if (t) t.style.viewTransitionName = 'tg-title'; });
+  vt.finished.finally(() => { const t = toEl(); if (t) t.style.viewTransitionName = ''; });
+}
 function go(view, extra){ Object.assign(S, extra || {}); S.view = view; render(true); window.scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
-  if (a === 'home') go('home');
+  if (a === 'home' && S.view === 'topic' && b.closest('#app')){ const tid = YT && YT.id; morph(app.querySelector('.yhead h1'), () => go('home'), () => app.querySelector(`[data-act="ytopicgo"][data-id="${tid}"] .tname`)); }
+  else if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
   else if (a === 'tview'){ if (S.tview === id || (id === 'grid' && S.tview !== 'list')) return; const was = S.tview === 'list' ? 'list' : 'grid'; S.tview = id; save(); render();
     const tog = app.querySelector('.tv-tog'); if (tog){ tog.dataset.v = was; void tog.offsetWidth; requestAnimationFrame(() => { tog.dataset.v = id; }); }
     const main = app.querySelector('.home-main'); if (main){ main.classList.remove('tv-anim'); void main.offsetWidth; main.classList.add('tv-anim'); setTimeout(() => main.classList.remove('tv-anim'), 900); } }
-  else if (a === 'subject'){ setCourse(id); save(); go('home'); }
+  else if (a === 'subject'){ morph(b.querySelector('b'), () => { setCourse(id); save(); go('home'); }, () => app.querySelector('.home-head h1')); }
   else if (a === 'exam') go('exam');
   else if (a === 'progress') go('progress');
   else if (a === 'pgsec'){ setTopic(b.dataset.t); go('ytype', { ytype: id, yqlist: false }); }
   else if (a.indexOf('ex') === 0) examAct(a, b);
   else if (a.indexOf('ai') === 0){ if (typeof aiAct === 'function') aiAct(a, b); }
   else if (a === 'ylesson'){ S.y12.lessons = S.y12.lessons || {}; S.y12.lessons[YT.id] = true; save(); go('ylesson'); }
-  else if (a === 'ytopicgo'){ setTopic(id); go('topic'); }
+  else if (a === 'ytopicgo'){ morph(b.querySelector('.tname'), () => { setTopic(id); go('topic'); }, () => app.querySelector('.yhead h1')); }
   else if (a === 'ymc'){ const q = getQ(S.yq); S.y12.q[q.id] = { mark: +b.dataset.j === q.mc.a ? 1 : 0, pick: +b.dataset.j, at: Date.now() }; S.yshow = true; markDay(); save(); render(); }
   else if (a === 'yopen'){ const oq = getQ(id); if (oq && oq.topic) setTopic(oq.topic); S.yshow = false; S.yhint = false; go('yq', { yq: id }); }
   else if (a === 'ytype'){ go('ytype', { ytype: id, yqlist: S.ytype === id && S.view !== 'home' && S.view !== 'topic' ? S.yqlist : false }); }
