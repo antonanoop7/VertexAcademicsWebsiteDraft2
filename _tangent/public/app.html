@@ -702,19 +702,23 @@ body{overflow-x:clip}
 .wl-week .now span{color:#fff; font-weight:600}
 .wl-week .later i{border-style:dotted; opacity:.6}
 .wl-note{font-size:14px; color:#C9D5E6; margin-top:4px}
-/* Daily Challenge */
-.dc{max-width:1080px; width:100%; margin:0 auto; display:grid; gap:12px}
-.dc-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
-.dc-head h2{font-size:18px}
-.dc-lv{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; font:500 13px var(--f-body); cursor:pointer}
+/* Daily Challenge: one box, three questions side by side */
+.dc{max-width:1080px; width:100%; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.dc-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:18px 22px; border-bottom:1px solid var(--line)}
+.dc-ttl{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.dc-head h2{font-size:20px}
+.dc-lv{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:5px 11px; font:500 13px var(--f-body); cursor:pointer}
 .dc-lv svg{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
 .dc-lv:hover{border-color:#0D2347}
-.dc-row{list-style:none; margin:0; padding:0; display:grid; gap:14px; grid-template-columns:repeat(3, minmax(0,1fr))}
-@media (max-width:640px){ .dc-row{grid-template-columns:1fr} }
-.dc-q{width:100%; height:100%; display:grid; gap:10px; align-content:start; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; cursor:pointer; color:var(--ink); font:inherit; transition:transform .18s ease, box-shadow .2s ease, border-color .18s ease}
-@media (hover:hover){ .dc-q:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
-.dc-q:active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
-.dc-q b{font-size:16px; font-weight:600; line-height:1.25; letter-spacing:-0.01em}
+.dc-due{margin:0; display:inline-flex; align-items:center; gap:8px; background:#0D2347; color:#fff; border-radius:999px; padding:6px 14px 6px 11px; font-weight:600; font-size:15px; letter-spacing:.02em}
+.dc-due svg{width:16px; height:16px; fill:none; stroke:#FF5A5F; stroke-width:1.6; stroke-linecap:round}
+.dc-row{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr))}
+.dc-row li + li{border-left:1px solid var(--line)}
+@media (max-width:640px){ .dc-row{grid-template-columns:1fr} .dc-row li + li{border-left:0; border-top:1px solid var(--line)} }
+.dc-q{width:100%; height:100%; display:grid; gap:10px; align-content:start; text-align:left; background:none; border:0; padding:20px 22px 22px; cursor:pointer; color:var(--ink); font:inherit; transition:background-color .18s ease}
+@media (hover:hover){ .dc-q:hover{background:#F4F7FB} }
+.dc-q:active{background:#EAF0F7}
+.dc-q b{font-size:17px; font-weight:600; line-height:1.25; letter-spacing:-0.01em}
 .dc-top{display:flex; align-items:center; gap:10px}
 .dc-pips{display:inline-flex; align-items:flex-end; gap:3px; height:16px}
 .dc-pips i{width:5px; border-radius:2px; background:#D3DCE7}
@@ -724,8 +728,7 @@ body{overflow-x:clip}
 .dc-tick{margin-left:auto; width:24px; height:24px; border-radius:50%; background:#0D2347; display:grid; place-items:center}
 .dc-tick svg{width:14px; height:14px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .dc-m{font-size:13px; color:var(--muted)}
-.dc-q.done{background:#F8FAFD}
-.dc-soon{margin:0; color:var(--muted)}
+.dc-soon{margin:0; padding:20px 22px; color:var(--muted)}
 /* Course picker */
 .lvp{max-width:1080px; margin:0 auto; display:grid; gap:24px; justify-items:start}
 .lvp h1{font-size:clamp(30px, 5vw, 44px); letter-spacing:-0.025em; line-height:1.1}
@@ -9310,7 +9313,7 @@ topics.forEach(T => {
 /* ---------- State and storage ---------- */
 const KEY = 'tangent-proto-v1';
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.progress) return s; } catch (e) {} return null; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview, level:S.level, daily:S.daily})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview, level:S.level})); } catch (e) {} }
 const saved = load();
 const S = {
   role: saved && !(window.TANGENT_HOST && !window.TANGENT_HOST.isAdmin) ? saved.role : 'student',
@@ -9318,7 +9321,7 @@ const S = {
   y12: saved && saved.y12 ? saved.y12 : { q: {}, chk: {} }, yq: null, yrev: 0, yhint: false,
   up: { qid: null, files: [], urls: [], note: '', busy: false, err: '', msg: '' }, ibf: 'open', fbDraft: {}, fbm: {}, fbEditing: {}, fbBusy: {},
   days: saved && saved.days ? saved.days : [], tview: saved && saved.tview === 'list' ? 'list' : 'grid',
-  level: saved && saved.level ? saved.level : null, daily: saved && saved.daily ? saved.daily : null, dc: false, pickLevel: false,
+  level: saved && saved.level ? saved.level : null, daily: null, dc: false, pickLevel: false,
   view: 'welcome'
 };
 
@@ -9458,25 +9461,34 @@ const dcPool = lv => (ALL_TOPICS[lv] || []).flatMap(t => t.Q).filter(q => q.m <=
 function daily(){
   const today = dayKey(Date.now()), lv = S.level;
   if (!lv || !ALL_TOPICS[lv]) return null;
-  if (S.daily && S.daily.day === today && S.daily.level === lv && S.daily.ids.length && S.daily.ids.every(id => yq(id))) return S.daily;
-  const r = rng('dc|' + today + '|' + lv), pool = dcPool(lv), used = new Set(), ids = [];
+  if (S.daily && S.daily.day === today && S.daily.level === lv) return S.daily;
+  // Seeded by the date and course only, so every student doing that course gets the same three questions.
+  const r = rng('dc|' + today + '|' + lv), pool = dcPool(lv).sort((x, y) => x.id < y.id ? -1 : 1), used = new Set(), ids = [];
   DC_STEPS.forEach(([d]) => {
-    let c = pool.filter(q => q.d === d && !used.has(q.id)); const fresh = c.filter(q => markOf(q.id) == null); if (fresh.length) c = fresh;
+    let c = pool.filter(q => q.d === d && !used.has(q.id));
     if (!c.length) c = pool.filter(q => !used.has(q.id));
     if (!c.length) return;
     const q = c[Math.floor(r() * c.length)]; used.add(q.id); ids.push(q.id);
   });
-  S.daily = { day: today, level: lv, ids }; save(); return S.daily;
+  return (S.daily = { day: today, level: lv, ids });
 }
+// Time left until midnight, when the day's questions change.
+const dcLeft = () => { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); const t = Math.max(0, Math.floor((m - n) / 1000)); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(x => String(x).padStart(2, '0')).join(':'); };
+setInterval(() => {
+  const el = document.getElementById('dc-cd'); if (el) el.textContent = dcLeft();
+  if (S.daily && S.daily.day !== dayKey(Date.now()) && S.view === 'welcome') render();
+}, 1000);
 const dcMark = id => { const r = yst(id); return r && typeof r.mark === 'number' && S.daily && dayKey(r.at) === S.daily.day ? r.mark : null; };
 const levelName = id => (SUBJECTS.find(x => x[0] === id) || [, ''])[1];
 function vDaily(){
-  const dc = daily(), head = `<div class="dc-head"><h2 id="dc-h">Daily Challenge</h2><button class="dc-lv" data-act="level" aria-label="Change your course, now ${esc(levelName(S.level))}">${esc(levelName(S.level))}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>`;
+  const dc = daily(), clock = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.6"/></svg>`;
+  const head = `<div class="dc-head"><div class="dc-ttl"><h2 id="dc-h">Daily Challenge</h2><button class="dc-lv" data-act="level" aria-label="Change your course, now ${esc(levelName(S.level))}">${esc(levelName(S.level))}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
+    ${dc ? `<p class="dc-due" aria-label="Time left today">${clock}<span class="num" id="dc-cd" role="timer">${dcLeft()}</span></p>` : ''}</div>`;
   if (!dc) return `<section class="dc" aria-labelledby="dc-h">${head}<p class="dc-soon">Coming soon</p></section>`;
   const tick = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>`;
   return `<section class="dc" aria-labelledby="dc-h">${head}<ol class="dc-row">${dc.ids.map((id, i) => {
     const q = yq(id), m = dcMark(id), t = (ALL_TOPICS[dc.level] || []).find(x => x.id === q.topic), step = DC_STEPS[i] || DC_STEPS[2];
-    return `<li><button class="dc-q${m != null ? ' done' : ''}" data-act="dcopen" data-id="${id}" style="--i:${i}">
+    return `<li><button class="dc-q${m != null ? ' done' : ''}" data-act="dcopen" data-id="${id}">
       <span class="dc-top"><span class="dc-pips" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= step[0] ? 'on' : ''}"></i>`).join('')}</span><span class="dc-step">${step[1]}</span>${m != null ? `<span class="dc-tick">${tick}</span>` : ''}</span>
       <b>${esc(t ? t.name : '')}</b>
       <span class="dc-m num">${m != null ? m + '/' + q.m : q.m + ' mark' + (q.m === 1 ? '' : 's')}</span>
@@ -9525,8 +9537,8 @@ function vWelcome(){
         ${streak}
       </div>
     </section>
-    ${teacher ? '' : vDaily()}
     <section class="wl-subjects" aria-labelledby="wl-sh"><h2 id="wl-sh">Subjects</h2><div class="wl-grid">${rows}</div></section>
+    ${teacher ? '' : vDaily()}
   </div>`;
 }
 function vProgress(){
