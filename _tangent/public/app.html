@@ -719,7 +719,6 @@ body{overflow-x:clip}
 .wl-art2 .pt{fill:#fff} .wl-art2 .pt.hot{fill:#E5383E}
 .wl-art2 .bar{fill:rgba(255,255,255,.85)} .wl-art2 .bar.hot{fill:#E5383E}
 .wl-art2 .area{fill:rgba(229,56,62,.28)}
-.wl-subj.cur{border-color:#0D2347; box-shadow:inset 0 0 0 1px #0D2347}
 .wl-subj.off{cursor:default; background:transparent; border-style:dashed; color:var(--muted)}
 .wl-subj.off b{font-weight:500}
 .wl-subj.off .wl-pic{background-color:#E3E9F1; background-image:linear-gradient(rgba(13,35,71,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(13,35,71,.05) 1px, transparent 1px)}
@@ -9439,8 +9438,8 @@ function vWelcome(){
   const rows = SUBJ.map(([id, name]) => {
     const T = ALL_TOPICS[id], art = `<svg class="wl-art2" viewBox="0 0 160 92" aria-hidden="true">${ART[id] || ''}</svg>`;
     if (!T) return `<div class="wl-subj off" aria-disabled="true" title="Coming soon"><span class="wl-pic">${art}<span class="wl-lockb">${lock}</span></span><b>${esc(name)}</b></div>`;
-    const sc = T.reduce((a, t) => { const x = secScore(t.Q); a.done += x.done; a.n += x.n; return a; }, { done: 0, n: 0 }), pc = sc.n ? 100 * sc.done / sc.n : 0, cur = id === S.course;
-    return `<button class="wl-subj${cur ? ' cur' : ''}" data-act="subject" data-id="${id}"${cur ? ' aria-current="true"' : ''}><span class="wl-pic">${art}</span><b>${esc(name)}</b>${teacher ? '' : `<span class="wl-bar" aria-label="${Math.round(pc)}% done"><i style="width:${pc.toFixed(1)}%"></i></span>`}</button>`;
+    const sc = T.reduce((a, t) => { const x = secScore(t.Q); a.done += x.done; a.n += x.n; return a; }, { done: 0, n: 0 }), pc = sc.n ? 100 * sc.done / sc.n : 0;
+    return `<button class="wl-subj" data-act="subject" data-id="${id}"><span class="wl-pic">${art}</span><b>${esc(name)}</b>${teacher ? '' : `<span class="wl-bar" aria-label="${Math.round(pc)}% done"><i style="width:${pc.toFixed(1)}%"></i></span>`}</button>`;
   }).join('');
   const q = quoteOfDay();
   return `<div class="wl">
