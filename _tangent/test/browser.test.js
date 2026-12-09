@@ -45,6 +45,8 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok  '
   ok(!(await p.isVisible('#asTeacher')), 'teacher toggle hidden for students');
   ok(await p.isVisible('.acct-btn'), 'account button in header');
   // 4. Do a question, progress is saved to the account
+  await p.waitForSelector('.lvp'); ok(true, 'course picker shown first'); await p.click('[data-act="setlevel"][data-id="ext1y12"]');
+  ok((await p.$$('.dc-q')).length === 3, 'daily challenge has three questions');
   ok((await p.textContent('.wl-hero h1')).includes('Stu'), 'home page greets the student by name'); ok(await p.isVisible('.wl-streak'), 'streak shown on home page');
   await p.click('#nav [data-act="home"]');
   await p.click('[data-act="ytopicgo"][data-id="induction"]'); await p.click('[data-act="ytype"]'); await p.click('[data-act="yopen"]');

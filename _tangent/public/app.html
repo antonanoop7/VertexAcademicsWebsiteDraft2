@@ -702,6 +702,36 @@ body{overflow-x:clip}
 .wl-week .now span{color:#fff; font-weight:600}
 .wl-week .later i{border-style:dotted; opacity:.6}
 .wl-note{font-size:14px; color:#C9D5E6; margin-top:4px}
+/* Daily Challenge */
+.dc{max-width:1080px; width:100%; margin:0 auto; display:grid; gap:12px}
+.dc-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.dc-head h2{font-size:18px}
+.dc-lv{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; font:500 13px var(--f-body); cursor:pointer}
+.dc-lv svg{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.dc-lv:hover{border-color:#0D2347}
+.dc-row{list-style:none; margin:0; padding:0; display:grid; gap:14px; grid-template-columns:repeat(3, minmax(0,1fr))}
+@media (max-width:640px){ .dc-row{grid-template-columns:1fr} }
+.dc-q{width:100%; height:100%; display:grid; gap:10px; align-content:start; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; cursor:pointer; color:var(--ink); font:inherit; transition:transform .18s ease, box-shadow .2s ease, border-color .18s ease}
+@media (hover:hover){ .dc-q:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
+.dc-q:active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
+.dc-q b{font-size:16px; font-weight:600; line-height:1.25; letter-spacing:-0.01em}
+.dc-top{display:flex; align-items:center; gap:10px}
+.dc-pips{display:inline-flex; align-items:flex-end; gap:3px; height:16px}
+.dc-pips i{width:5px; border-radius:2px; background:#D3DCE7}
+.dc-pips i:nth-child(1){height:6px} .dc-pips i:nth-child(2){height:11px} .dc-pips i:nth-child(3){height:16px}
+.dc-pips i.on{background:#C41E24}
+.dc-step{font-size:13px; font-weight:600; color:var(--muted)}
+.dc-tick{margin-left:auto; width:24px; height:24px; border-radius:50%; background:#0D2347; display:grid; place-items:center}
+.dc-tick svg{width:14px; height:14px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.dc-m{font-size:13px; color:var(--muted)}
+.dc-q.done{background:#F8FAFD}
+.dc-soon{margin:0; color:var(--muted)}
+/* Course picker */
+.lvp{max-width:1080px; margin:0 auto; display:grid; gap:24px; justify-items:start}
+.lvp h1{font-size:clamp(30px, 5vw, 44px); letter-spacing:-0.025em; line-height:1.1}
+.lvp .wl-grid{width:100%}
+.lvp .wl-subj{padding-bottom:18px}
+.lvp .wl-subj.cur{border-color:#0D2347; box-shadow:inset 0 0 0 1px #0D2347}
 .wl-subjects{max-width:1080px; width:100%; margin:0 auto; display:grid; gap:12px}
 .wl-subjects h2{font-size:18px}
 .wl-grid{display:grid; gap:14px; grid-template-columns:repeat(2, 1fr)}
@@ -9280,7 +9310,7 @@ topics.forEach(T => {
 /* ---------- State and storage ---------- */
 const KEY = 'tangent-proto-v1';
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.progress) return s; } catch (e) {} return null; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview})); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({progress:{}, y12:S.y12, course:S.course, role:S.role, days:S.days, tview:S.tview, level:S.level, daily:S.daily})); } catch (e) {} }
 const saved = load();
 const S = {
   role: saved && !(window.TANGENT_HOST && !window.TANGENT_HOST.isAdmin) ? saved.role : 'student',
@@ -9288,6 +9318,7 @@ const S = {
   y12: saved && saved.y12 ? saved.y12 : { q: {}, chk: {} }, yq: null, yrev: 0, yhint: false,
   up: { qid: null, files: [], urls: [], note: '', busy: false, err: '', msg: '' }, ibf: 'open', fbDraft: {}, fbm: {}, fbEditing: {}, fbBusy: {},
   days: saved && saved.days ? saved.days : [], tview: saved && saved.tview === 'list' ? 'list' : 'grid',
+  level: saved && saved.level ? saved.level : null, daily: saved && saved.daily ? saved.daily : null, dc: false, pickLevel: false,
   view: 'welcome'
 };
 
@@ -9409,6 +9440,57 @@ function streakInfo(){
 }
 const QUOTES = [["Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding.", "William Thurston"], ["The only way to learn mathematics is to do mathematics.", "Paul Halmos"], ["Pure mathematics is, in its way, the poetry of logical ideas.", "Albert Einstein"], ["Do not worry about your difficulties in mathematics. I can assure you mine are still greater.", "Albert Einstein"], ["Mathematics is the art of giving the same name to different things.", "Henri Poincaré"], ["Young man, in mathematics you don't understand things. You just get used to them.", "John von Neumann"], ["We must know. We will know.", "David Hilbert"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Well begun is half done.", "Aristotle"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["The essence of mathematics lies in its freedom.", "Georg Cantor"], ["Life is good for only two things: discovering mathematics and teaching mathematics.", "Siméon Poisson"], ["Mathematics is the queen of the sciences.", "Carl Friedrich Gauss"], ["Genius is one per cent inspiration, ninety-nine per cent perspiration.", "Thomas Edison"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["I've failed over and over and over again in my life. And that is why I succeed.", "Michael Jordan"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The beautiful thing about learning is that nobody can take it away from you.", "B.B. King"], ["Mathematics is the music of reason.", "James Joseph Sylvester"], ["Problems worthy of attack prove their worth by fighting back.", "Piet Hein"], ["Hard work beats talent when talent doesn't work hard.", "Tim Notke"], ["Don't watch the clock; do what it does. Keep going.", "Sam Levenson"], ["It is not enough to have a good mind; the main thing is to use it well.", "René Descartes"], ["Somewhere, something incredible is waiting to be known.", "Sharon Begley"], ["Mathematics, rightly viewed, possesses not only truth, but supreme beauty.", "Bertrand Russell"], ["Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing.", "Pelé"], ["Mathematics is the most beautiful and most powerful creation of the human spirit.", "Stefan Banach"], ["Mathematics is not a careful march down a well-cleared highway, but a journey into a strange wilderness.", "W. S. Anglin"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Practice is the best of all instructors.", "Publilius Syrus"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["Without mathematics, there's nothing you can do. Everything around you is mathematics.", "Shakuntala Devi"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["The roots of education are bitter, but the fruit is sweet.", "Aristotle"], ["In mathematics the art of proposing a question must be held of higher value than solving it.", "Georg Cantor"], ["Go down deep enough into anything and you will find mathematics.", "Dean Schlicter"], ["Mathematics knows no races or geographic boundaries; for mathematics, the cultural world is one country.", "David Hilbert"], ["The most beautiful thing we can experience is the mysterious.", "Albert Einstein"]];
 function quoteOfDay(){ const d = new Date(); const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return QUOTES[((n * 7) % QUOTES.length + QUOTES.length) % QUOTES.length]; } // same quote all day, a new one at local midnight
+  // A small drawing for each subject, in the subject's own mathematics.
+const SUBJ_ART = {
+    y9: `<path class="ax" d="M10 78H150M20 86V8"/><path class="gl" d="M20 62H150M20 46H150M20 30H150M20 14H150M46 8V86M72 8V86M98 8V86M124 8V86"/><path class="ln" d="M14 84L148 16"/><circle class="pt" cx="72" cy="57" r="3.5"/><circle class="pt" cx="124" cy="31" r="3.5"/>`,
+    y10: `<path class="ax" d="M10 72H150M80 86V6"/><path class="ln" d="M30 10Q80 128 130 10"/><circle class="pt" cx="80" cy="69" r="3.5"/><circle class="pt hot" cx="49.5" cy="38" r="3.5"/><circle class="pt hot" cx="110.5" cy="38" r="3.5"/>`,
+    std: `<path class="ax" d="M14 80H150"/><rect class="bar" x="24" y="56" width="16" height="24"/><rect class="bar" x="48" y="44" width="16" height="36"/><rect class="bar" x="72" y="50" width="16" height="30"/><rect class="bar" x="96" y="30" width="16" height="50"/><rect class="bar hot" x="120" y="16" width="16" height="64"/>`,
+    adv: `<path class="area" d="M52 80L52 47C70 30 86 20 104 22L104 80Z"/><path class="ax" d="M10 80H150M18 86V8"/><path class="ln" d="M18 72C40 68 50 52 70 36S110 18 146 30"/><path class="tan" d="M42 58.4L104 8.8"/><circle class="pt" cx="70" cy="36" r="3.5"/>`,
+    ext1y12: `<path class="ax" d="M22 46H138M80 0V92"/><circle class="ln" cx="80" cy="46" r="40"/><path class="ln thin" d="M80 46L113 23.2M113 23.2V46"/><path class="ln thin" d="M98 46A18 18 0 0 0 94.8 35.8"/><path class="tan" d="M80 46L113 23.2"/><path class="hd" d="M113 23.2l-10.5 1M113 23.2l-4.6 9.4"/><circle class="pt hot" cx="113" cy="23.2" r="3.2"/>`
+};
+const SUBJECTS = [['y9', 'Year 9 Mathematics', 'Stage 5'], ['y10', 'Year 10 Mathematics', 'Stage 5'], ['std', 'Mathematics Standard', 'HSC'], ['adv', 'Mathematics Advanced', 'HSC'], ['ext1y12', 'Mathematics Extension 1', 'HSC']];
+
+/* ---------- Daily Challenge: three quick questions a day from the student's own course, easy, then medium, then hard ---------- */
+const DC_STEPS = [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']];
+// Only questions that make sense on their own: no "hence" or references to an earlier part.
+const dcStandalone = q => !/\bhence\b|\bpart \(|previous part|\babove\b|\b(from|in|using|of) \(([a-h]|i{1,3}|iv)\)/i.test([q.q, q.given, q.after, q.tex].filter(Boolean).join(' '));
+const dcPool = lv => (ALL_TOPICS[lv] || []).flatMap(t => t.Q).filter(q => q.m <= 3 && q.sol && q.sol.length && !q.gen && dcStandalone(q));
+function daily(){
+  const today = dayKey(Date.now()), lv = S.level;
+  if (!lv || !ALL_TOPICS[lv]) return null;
+  if (S.daily && S.daily.day === today && S.daily.level === lv && S.daily.ids.length && S.daily.ids.every(id => yq(id))) return S.daily;
+  const r = rng('dc|' + today + '|' + lv), pool = dcPool(lv), used = new Set(), ids = [];
+  DC_STEPS.forEach(([d]) => {
+    let c = pool.filter(q => q.d === d && !used.has(q.id)); const fresh = c.filter(q => markOf(q.id) == null); if (fresh.length) c = fresh;
+    if (!c.length) c = pool.filter(q => !used.has(q.id));
+    if (!c.length) return;
+    const q = c[Math.floor(r() * c.length)]; used.add(q.id); ids.push(q.id);
+  });
+  S.daily = { day: today, level: lv, ids }; save(); return S.daily;
+}
+const dcMark = id => { const r = yst(id); return r && typeof r.mark === 'number' && S.daily && dayKey(r.at) === S.daily.day ? r.mark : null; };
+const levelName = id => (SUBJECTS.find(x => x[0] === id) || [, ''])[1];
+function vDaily(){
+  const dc = daily(), head = `<div class="dc-head"><h2 id="dc-h">Daily Challenge</h2><button class="dc-lv" data-act="level" aria-label="Change your course, now ${esc(levelName(S.level))}">${esc(levelName(S.level))}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>`;
+  if (!dc) return `<section class="dc" aria-labelledby="dc-h">${head}<p class="dc-soon">Coming soon</p></section>`;
+  const tick = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>`;
+  return `<section class="dc" aria-labelledby="dc-h">${head}<ol class="dc-row">${dc.ids.map((id, i) => {
+    const q = yq(id), m = dcMark(id), t = (ALL_TOPICS[dc.level] || []).find(x => x.id === q.topic), step = DC_STEPS[i] || DC_STEPS[2];
+    return `<li><button class="dc-q${m != null ? ' done' : ''}" data-act="dcopen" data-id="${id}" style="--i:${i}">
+      <span class="dc-top"><span class="dc-pips" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= step[0] ? 'on' : ''}"></i>`).join('')}</span><span class="dc-step">${step[1]}</span>${m != null ? `<span class="dc-tick">${tick}</span>` : ''}</span>
+      <b>${esc(t ? t.name : '')}</b>
+      <span class="dc-m num">${m != null ? m + '/' + q.m : q.m + ' mark' + (q.m === 1 ? '' : 's')}</span>
+    </button></li>`; }).join('')}</ol></section>`;
+}
+function vLevel(){
+  const lock = `<svg class="wl-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none"/></svg>`;
+  return `<div class="lvp">
+    ${S.level ? `<button class="iconbtn" data-act="levelback" aria-label="Back">‹</button>` : ''}
+    <h1>Which Maths Do You Do?</h1>
+    <div class="wl-grid">${SUBJECTS.map(([id, name]) => `<button class="wl-subj${S.level === id ? ' cur' : ''}" data-act="setlevel" data-id="${id}"><span class="wl-pic"><svg class="wl-art2" viewBox="0 0 160 92" aria-hidden="true">${SUBJ_ART[id] || ''}</svg></span><b>${esc(name)}</b></button>`).join('')}</div>
+  </div>`;
+}
+
 function vWelcome(){
   const teacher = S.role === 'teacher', c = courseOf(), nm = firstName(), h = new Date().getHours();
   const hi = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + esc(nm) : '');
@@ -9425,16 +9507,9 @@ function vWelcome(){
       <p class="wl-sn"><b class="num">${st.n}</b> ${st.n === 1 ? 'day' : 'days'}</p>
       <ol class="wl-week" aria-label="This week">${week}</ol>
     </section>`;
-  const SUBJ = [['y9', 'Year 9 Mathematics', 'Stage 5'], ['y10', 'Year 10 Mathematics', 'Stage 5'], ['std', 'Mathematics Standard', 'HSC'], ['adv', 'Mathematics Advanced', 'HSC'], ['ext1y12', 'Mathematics Extension 1', 'HSC']];
+  const SUBJ = SUBJECTS;
   const lock = `<svg class="wl-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none"/></svg>`;
-  // A small drawing for each subject, in the subject's own mathematics.
-  const ART = {
-    y9: `<path class="ax" d="M10 78H150M20 86V8"/><path class="gl" d="M20 62H150M20 46H150M20 30H150M20 14H150M46 8V86M72 8V86M98 8V86M124 8V86"/><path class="ln" d="M14 84L148 16"/><circle class="pt" cx="72" cy="57" r="3.5"/><circle class="pt" cx="124" cy="31" r="3.5"/>`,
-    y10: `<path class="ax" d="M10 72H150M80 86V6"/><path class="ln" d="M30 10Q80 128 130 10"/><circle class="pt" cx="80" cy="69" r="3.5"/><circle class="pt hot" cx="49.5" cy="38" r="3.5"/><circle class="pt hot" cx="110.5" cy="38" r="3.5"/>`,
-    std: `<path class="ax" d="M14 80H150"/><rect class="bar" x="24" y="56" width="16" height="24"/><rect class="bar" x="48" y="44" width="16" height="36"/><rect class="bar" x="72" y="50" width="16" height="30"/><rect class="bar" x="96" y="30" width="16" height="50"/><rect class="bar hot" x="120" y="16" width="16" height="64"/>`,
-    adv: `<path class="area" d="M52 80L52 47C70 30 86 20 104 22L104 80Z"/><path class="ax" d="M10 80H150M18 86V8"/><path class="ln" d="M18 72C40 68 50 52 70 36S110 18 146 30"/><path class="tan" d="M42 58.4L104 8.8"/><circle class="pt" cx="70" cy="36" r="3.5"/>`,
-    ext1y12: `<path class="ax" d="M22 46H138M80 0V92"/><circle class="ln" cx="80" cy="46" r="40"/><path class="ln thin" d="M80 46L113 23.2M113 23.2V46"/><path class="ln thin" d="M98 46A18 18 0 0 0 94.8 35.8"/><path class="tan" d="M80 46L113 23.2"/><path class="hd" d="M113 23.2l-10.5 1M113 23.2l-4.6 9.4"/><circle class="pt hot" cx="113" cy="23.2" r="3.2"/>`
-  };
+  const ART = SUBJ_ART;
   const rows = SUBJ.map(([id, name]) => {
     const T = ALL_TOPICS[id], art = `<svg class="wl-art2" viewBox="0 0 160 92" aria-hidden="true">${ART[id] || ''}</svg>`;
     if (!T) return `<div class="wl-subj off" aria-disabled="true" title="Coming soon"><span class="wl-pic">${art}<span class="wl-lockb">${lock}</span></span><b>${esc(name)}</b></div>`;
@@ -9450,6 +9525,7 @@ function vWelcome(){
         ${streak}
       </div>
     </section>
+    ${teacher ? '' : vDaily()}
     <section class="wl-subjects" aria-labelledby="wl-sh"><h2 id="wl-sh">Subjects</h2><div class="wl-grid">${rows}</div></section>
   </div>`;
 }
@@ -9552,15 +9628,18 @@ function vMCOpts(q, shown){
     ${shown && pick != null ? `<p class="chkres ${pick === q.mc.a ? 'ok' : 'no'}" role="status">${pick === q.mc.a ? 'Correct' : 'Not quite. The answer is ' + 'ABCD'[q.mc.a] + '.'}</p>` : ''}`;
 }
 function vYq(){
-  const q = getQ(S.yq), t = ytype(q.type), teacher = S.role === 'teacher', qs = typeQs(q.type), base = q.gen ? yq(q.from) : q, i = qs.indexOf(base), next = qs[i + 1];
+  const q = getQ(S.yq), t = ytype(q.type), teacher = S.role === 'teacher', base = q.gen ? yq(q.from) : q;
+  const dcIds = S.dc && S.daily && !q.gen ? S.daily.ids : null, inDc = !!dcIds && dcIds.includes(q.id);
+  const qs = inDc ? dcIds.map(yq) : typeQs(q.type), i = qs.indexOf(base), next = qs[i + 1];
   const shown = teacher || S.yshow;
   const line = ([m, why]) => m.startsWith('>') ? `<div class="solline prose-line"><p>${inline(m.slice(1))}</p></div>` : `<div class="solline${why ? '' : ' nowhy'}"><div class="mx">${md(m)}</div>${why ? `<div class="why">${inline(why)}</div>` : ''}</div>`;
-  const nextBtn = (cls, label) => next ? `<button class="btn ${cls}" data-act="yopen" data-id="${next.id}" id="nextBtn">${label}</button>` : `<button class="btn ${cls}" data-act="ytype" data-id="${t.id}" id="nextBtn">Back to list</button>`;
+  const nextBtn = (cls, label) => inDc ? (next ? `<button class="btn ${cls}" data-act="dcopen" data-id="${next.id}" id="nextBtn">${label}</button>` : `<button class="btn ${cls}" data-act="welcome" id="nextBtn">Finish</button>`)
+    : next ? `<button class="btn ${cls}" data-act="yopen" data-id="${next.id}" id="nextBtn">${label}</button>` : `<button class="btn ${cls}" data-act="ytype" data-id="${t.id}" id="nextBtn">Back to list</button>`;
   const simBtn = cls => `<button class="btn ${cls}" data-act="ysim" id="simBtn">${q.gen ? 'Another similar question' : 'Similar question'}</button>`;
   return `<div class="narrow">
     <div class="ytop">
-      <button class="iconbtn" data-act="${q.gen ? 'yopen' : 'ytype'}" data-id="${q.gen ? base.id : t.id}" aria-label="${q.gen ? 'Back to the original question' : 'Back to ' + esc(t.name)}">‹</button>
-      <span class="ytop-t">${esc(t.name)}</span>
+      ${inDc ? `<button class="iconbtn" data-act="welcome" aria-label="Back to home">‹</button>` : `<button class="iconbtn" data-act="${q.gen ? 'yopen' : 'ytype'}" data-id="${q.gen ? base.id : t.id}" aria-label="${q.gen ? 'Back to the original question' : 'Back to ' + esc(t.name)}">‹</button>`}
+      <span class="ytop-t">${inDc ? 'Daily Challenge' : esc(t.name)}</span>
       <span class="muted num" style="font-size:13px">${i + 1}/${qs.length}</span>
     </div>
     <div class="prog qprog" aria-label="Progress in this section">${qs.map((x, k) => { const m = markOf(x.id); return `<span class="${m != null ? (m === x.m ? 'done-ok' : 'done-no') : ''}${k === i ? ' now' : ''}" title="${esc(x.src)}${m != null ? ': ' + m + '/' + x.m : ''}"></span>`; }).join('')}</div>
@@ -9869,7 +9948,7 @@ function render(focus){
   else if (S.view === 'progress' && S.role !== 'teacher') app.innerHTML = vProgress();
   else if (S.view === 'exam') app.innerHTML = vExam();
   else if (S.view === 'exrun') app.innerHTML = vExRun();
-  else if (S.view === 'welcome') app.innerHTML = vWelcome();
+  else if (S.view === 'welcome') app.innerHTML = S.role !== 'teacher' && (!S.level || S.pickLevel) ? vLevel() : vWelcome();
   else if (S.view === 'yfb' && S.yq && getQ(S.yq)) app.innerHTML = vYfb();
   else app.innerHTML = vCourse();
   window.typeset(app);
@@ -9894,6 +9973,10 @@ document.addEventListener('click', e => {
   if (a === 'home' && S.view === 'topic' && b.closest('#app')){ const tid = YT && YT.id; morph(app.querySelector('.yhead h1'), () => go('home'), () => app.querySelector(`[data-act="ytopicgo"][data-id="${tid}"] .tname`)); }
   else if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
+  else if (a === 'level'){ S.pickLevel = true; go('welcome'); }
+  else if (a === 'levelback'){ S.pickLevel = false; go('welcome'); }
+  else if (a === 'setlevel'){ S.level = id; S.pickLevel = false; if (ALL_TOPICS[id]) setCourse(id); save(); go('welcome'); }
+  else if (a === 'dcopen'){ const oq = getQ(id); if (oq && oq.topic) setTopic(oq.topic); S.dc = true; S.yshow = false; S.yhint = false; go('yq', { yq: id }); }
   else if (a === 'tview'){ if (S.tview === id || (id === 'grid' && S.tview !== 'list')) return; const was = S.tview === 'list' ? 'list' : 'grid'; S.tview = id; save(); render();
     const tog = app.querySelector('.tv-tog'); if (tog){ tog.dataset.v = was; void tog.offsetWidth; requestAnimationFrame(() => { tog.dataset.v = id; }); }
     const main = app.querySelector('.home-main'); if (main){ main.classList.remove('tv-anim'); void main.offsetWidth; main.classList.add('tv-anim'); setTimeout(() => main.classList.remove('tv-anim'), 900); } }
@@ -9908,7 +9991,7 @@ document.addEventListener('click', e => {
   else if (a === 'ymc'){ const q = getQ(S.yq); S.y12.q[q.id] = { mark: +b.dataset.j === q.mc.a ? 1 : 0, pick: +b.dataset.j, at: Date.now() }; S.yshow = true; markDay(); save(); render(); }
   else if (a === 'yfb'){ S.fbFrom = S.view; const sids = subsFor(id).map(([sid]) => sid); S.y12.seenFb = S.y12.seenFb || {}; sids.forEach(sid => { if (CAP.myFb[sid]) S.y12.seenFb[sid] = CAP.myFb[sid].at; }); save(); go('yfb', { yq: id }); }
   else if (a === 'fbback'){ go(S.fbFrom && S.fbFrom !== 'yfb' ? S.fbFrom : 'home'); }
-  else if (a === 'yopen'){ const oq = getQ(id); if (oq && oq.topic) setTopic(oq.topic); S.yshow = false; S.yhint = false; go('yq', { yq: id }); }
+  else if (a === 'yopen'){ S.dc = false; const oq = getQ(id); if (oq && oq.topic) setTopic(oq.topic); S.yshow = false; S.yhint = false; go('yq', { yq: id }); }
   else if (a === 'ytype'){ go('ytype', { ytype: id, yqlist: S.ytype === id && S.view !== 'home' && S.view !== 'topic' ? S.yqlist : false }); }
   else if (a === 'ysim'){ newSimilar(); }
   else if (a === 'yqlist'){ S.yqlist = !S.yqlist; render(); }
