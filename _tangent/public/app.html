@@ -723,8 +723,6 @@ body{overflow-x:clip}
 .tcard,.wl-subj{transition:transform .18s ease, box-shadow .2s ease, border-color .18s ease, background-color .18s ease}
 @media (hover:hover){ .tcard:not(.off):hover,.wl-subj:not(.off):hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(13,35,71,.08)} }
 .tcard:not(.off):active,.wl-subj:not(.off):active{transform:scale(.97); box-shadow:none; transition-duration:.08s}
-::view-transition-group(tg-title){animation-duration:.42s; animation-timing-function:cubic-bezier(.3,.7,.2,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 /* Topic layout toggle and grid */
 .tv-tog{position:relative}
 .tv-tog::before{content:""; position:absolute; top:3px; left:3px; width:36px; height:32px; border-radius:7px; background:#0D2347; transition:transform .28s cubic-bezier(.3,.7,.2,1)}
@@ -9832,14 +9830,8 @@ function render(focus){
   if (focus) app.focus();
 }
 function markDay(){ const k = dayKey(Date.now()); if (!S.days.includes(k)) S.days.push(k); S.days = S.days.sort().slice(-800); }
-// Morph the clicked title into the next page's title (View Transitions), where the browser supports it.
-function morph(fromEl, update, toEl){
-  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || still || !fromEl){ update(); return; }
-  fromEl.style.viewTransitionName = 'tg-title';
-  const vt = document.startViewTransition(() => { fromEl.style.viewTransitionName = ''; update(); const t = toEl(); if (t) t.style.viewTransitionName = 'tg-title'; });
-  vt.finished.finally(() => { const t = toEl(); if (t) t.style.viewTransitionName = ''; });
-}
+// No page morph: it lagged on some devices. morph() just runs the update.
+function morph(fromEl, update){ update(); }
 function go(view, extra){ Object.assign(S, extra || {}); S.view = view; render(true); window.scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
