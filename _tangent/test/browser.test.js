@@ -24,6 +24,15 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok  '
       const isAdmin = tok === 'tokA', okk = isAdmin || access.STU;
       return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: okk, isAdmin, user: { id: who.user.id, email: who.user.email, name: isAdmin ? 'Boss' : 'Stu Dent' }, sub: okk && !isAdmin ? { status: 'ACTIVE', canCancel: true, chargedThrough: '2027-01-08' } : null, plan: okk ? null : { price: { amount: 1999, currency: 'AUD' }, cadence: 'MONTHLY', trialDays: 0 } }) });
     }
+    if (u.pathname === '/api/students') {
+      const tok = (rt.request().headers().authorization || '').replace('Bearer ', '');
+      if (tok !== 'tokA') return rt.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"Teachers only"}' });
+      const today = new Date().toISOString().slice(0, 10);
+      return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ students: [
+        { id: STU.user.id, name: 'Stu Dent', email: 'stu@x.com', joined: '2026-12-01T00:00:00Z', school: 'James Ruse Agricultural High School', suburb: 'Carlingford', access: 'paid', active: new Date().toISOString(), level: 'ext1y12', days: [today], conf: { 'induction': 3 }, q: { 'q1': [3, Date.now()], 'q2': [1, Date.now()] }, exams: [{ got: 40, max: 70, at: Date.now() - 864e5, name: 'Full exam' }] },
+        { id: '33333333-3333-3333-3333-333333333333', name: 'Ann Other', email: 'ann@y.com', joined: '2026-12-05T00:00:00Z', school: '', access: 'free', active: null, level: '', days: [], conf: {}, q: {}, exams: [] }
+      ] }) });
+    }
     if (u.pathname === '/api/checkout') return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ url: 'https://tangent.test/?paid=1' }) });
     const file = u.pathname === '/' ? 'index.html' : u.pathname === '/app' ? 'app.html' : u.pathname.slice(1);
     if (fs.existsSync(path.join(PUB, file))) return rt.fulfill({ path: path.join(PUB, file) });
@@ -84,6 +93,12 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok  '
   ok(await p.isVisible('#asTeacher'), 'teacher toggle visible for admins');
   await p.click('#asTeacher'); await p.waitForTimeout(300); await p.click('[data-act="inbox"]'); await p.waitForTimeout(1500); await shot('5-inbox');
   ok((await p.textContent('#app')).toLowerCase().includes('induction') || (await p.$$('.subcard')).length > 0, 'teacher inbox lists the submission');
+  // 9b. Teacher sees the real students
+  await p.click('[data-act="students"]'); await p.waitForSelector('.st-row[data-id]'); await shot('6-students');
+  ok((await p.$$('.st-row[data-id]')).length === 2, 'students list shows signed-up students');
+  ok((await p.textContent('.st-table')).includes('stu@x.com') && (await p.textContent('.st-table')).includes('James Ruse'), 'email and school shown as typed');
+  await p.click('.st-row[data-id="' + STU.user.id + '"]'); await p.waitForSelector('.pg-stats'); await shot('7-student');
+  ok((await p.textContent('#app')).includes('Stu Dent') && (await p.textContent('#app')).includes('Practice Exams'), 'student page shows progress and exams');
   // 10. Teacher can download PDFs (owner)
   ok(await p.evaluate(async () => (await window.claude.use('user').then(u => u.isOwner()))), 'teacher counts as owner for downloads');
   console.log(errs.length ? 'PAGE ERRORS: ' + errs.join(' | ') : 'page errors: none');

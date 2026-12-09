@@ -756,6 +756,21 @@ body{overflow-x:clip}
 .cf-opt:active{transform:scale(.96)}
 .cf-opt[aria-pressed="true"]{background:var(--c); border-color:var(--c); color:#fff}
 .cf-opt[aria-pressed="true"] i{background:#fff}
+/* Teacher: students */
+.wide{max-width:1080px; margin:0 auto; display:grid; gap:18px}
+.st-head{display:flex; align-items:baseline; gap:12px}
+.st-count{font-size:20px; color:var(--muted); font-weight:600}
+.st-table{background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+.st-row{display:grid; grid-template-columns:minmax(200px,2fr) minmax(140px,1.6fr) minmax(120px,1.2fr) 110px 70px 90px 110px; gap:14px; align-items:center; width:100%; text-align:left; padding:12px 18px; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font:400 14px var(--f-body); cursor:pointer}
+.st-row:hover{background:#F4F7FB}
+.st-th{border-top:0; cursor:default; font-size:12px; color:var(--muted); font-weight:600; background:#F8FAFD}
+.st-th:hover{background:#F8FAFD}
+.st-row .num{text-align:right}
+.st-who{display:grid; gap:2px; min-width:0}
+.st-who b{font-weight:600}
+.st-who small{color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis}
+.st-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+@media (max-width:860px){ .st-row{grid-template-columns:1fr auto; } .st-row > :nth-child(2), .st-row > :nth-child(3), .st-row > :nth-child(5), .st-row > :nth-child(6), .st-row > :nth-child(7){display:none} }
 /* Course picker */
 .lvp{max-width:1080px; margin:0 auto; display:grid; gap:24px; justify-items:start}
 .lvp h1{font-size:clamp(30px, 5vw, 44px); letter-spacing:-0.025em; line-height:1.1}
@@ -9471,12 +9486,13 @@ function vCourse(){
 
 /* ---------- Home: greeting, streak, next steps ---------- */
 function firstName(){ const n = ((window.TANGENT_HOST && window.TANGENT_HOST.name) || CAP.myName || '').trim(); return n ? n.split(/\s+/)[0] : ''; }
-function streakInfo(){
-  const set = new Set(S.days), today = dayKey(Date.now()), back = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() - n); return dayKey(d); };
+function streakInfo(days){
+  days = days || S.days;
+  const set = new Set(days), today = dayKey(Date.now()), back = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() - n); return dayKey(d); };
   let start = set.has(today) ? today : back(today, 1), n = 0;
   while (set.has(back(start, n))) n++;
   const strip = Array.from({ length: 14 }, (_, i) => { const k = back(today, 13 - i); return { k, on: set.has(k), today: k === today }; });
-  const first = S.days.length ? S.days.slice().sort()[0] : null;
+  const first = days.length ? days.slice().sort()[0] : null;
   return { n, today: set.has(today), total: set.size, first, strip };
 }
 const QUOTES = [["Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding.", "William Thurston"], ["The only way to learn mathematics is to do mathematics.", "Paul Halmos"], ["Pure mathematics is, in its way, the poetry of logical ideas.", "Albert Einstein"], ["Do not worry about your difficulties in mathematics. I can assure you mine are still greater.", "Albert Einstein"], ["Mathematics is the art of giving the same name to different things.", "Henri Poincaré"], ["Young man, in mathematics you don't understand things. You just get used to them.", "John von Neumann"], ["We must know. We will know.", "David Hilbert"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Well begun is half done.", "Aristotle"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["The essence of mathematics lies in its freedom.", "Georg Cantor"], ["Life is good for only two things: discovering mathematics and teaching mathematics.", "Siméon Poisson"], ["Mathematics is the queen of the sciences.", "Carl Friedrich Gauss"], ["Genius is one per cent inspiration, ninety-nine per cent perspiration.", "Thomas Edison"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["I've failed over and over and over again in my life. And that is why I succeed.", "Michael Jordan"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The beautiful thing about learning is that nobody can take it away from you.", "B.B. King"], ["Mathematics is the music of reason.", "James Joseph Sylvester"], ["Problems worthy of attack prove their worth by fighting back.", "Piet Hein"], ["Hard work beats talent when talent doesn't work hard.", "Tim Notke"], ["Don't watch the clock; do what it does. Keep going.", "Sam Levenson"], ["It is not enough to have a good mind; the main thing is to use it well.", "René Descartes"], ["Somewhere, something incredible is waiting to be known.", "Sharon Begley"], ["Mathematics, rightly viewed, possesses not only truth, but supreme beauty.", "Bertrand Russell"], ["Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing.", "Pelé"], ["Mathematics is the most beautiful and most powerful creation of the human spirit.", "Stefan Banach"], ["Mathematics is not a careful march down a well-cleared highway, but a journey into a strange wilderness.", "W. S. Anglin"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Practice is the best of all instructors.", "Publilius Syrus"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["Without mathematics, there's nothing you can do. Everything around you is mathematics.", "Shakuntala Devi"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["The roots of education are bitter, but the fruit is sweet.", "Aristotle"], ["In mathematics the art of proposing a question must be held of higher value than solving it.", "Georg Cantor"], ["Go down deep enough into anything and you will find mathematics.", "Dean Schlicter"], ["Mathematics knows no races or geographic boundaries; for mathematics, the cultural world is one country.", "David Hilbert"], ["The most beautiful thing we can experience is the mysterious.", "Albert Einstein"]];
@@ -9716,19 +9732,88 @@ function vYq(){
     ${typeof vAI === 'function' ? vAI(q) : ''}
   </div>`;
 }
+/* ---------- Teacher: the real students who have signed up (hosted site only) ---------- */
+const CLASS = { state: 'idle', list: [], at: 0, err: '' };
+async function loadClass(force){
+  if (!window.TANGENT_SB || !(window.TANGENT_HOST && window.TANGENT_HOST.isAdmin)) { CLASS.state = 'none'; return; }
+  if (CLASS.state === 'loading' || (!force && CLASS.state === 'ok' && Date.now() - CLASS.at < 60000)) return;
+  CLASS.state = CLASS.list.length ? 'ok' : 'loading';
+  try {
+    const { data } = await window.TANGENT_SB.auth.getSession(), tok = data && data.session && data.session.access_token;
+    const r = await fetch('/api/students', { headers: { Authorization: 'Bearer ' + tok } }), j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    CLASS.list = j.students || []; CLASS.state = 'ok'; CLASS.at = Date.now();
+    j.students.forEach(st => { if (st.name) CAP.names[st.id] = st.name; });
+  } catch (e) { CLASS.state = 'err'; CLASS.err = String(e.message || e); }
+  softRender();
+}
+const stName = st => st.name || (st.email || '').split('@')[0] || 'Student';
+const stScore = (st, qs) => qs.reduce((a, q) => { const r = st.q[q.id]; a.max += q.m; if (r) { a.got += r[0]; a.done++; } return a; }, { got: 0, max: 0, done: 0 });
+const stLast = st => Math.max(0, ...Object.values(st.q).map(r => r[1] || 0), st.active ? Date.parse(st.active) : 0);
+const ago = t => { if (!t) return '—'; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
+const ACCESS = { free: ['Free', '#2E9E5B'], paid: ['Paid', '#0D2347'], none: ['No Access', '#8A97AB'] };
+const accessChip = a => { const x = ACCESS[a] || ACCESS.none; return `<span class="cf-chip" style="--c:${x[1]}"><i></i>${x[0]}</span>`; };
+function classNote(){
+  if (CLASS.state === 'none') return `<p class="muted">Students show here on tangent.vertexacademics.com.au.</p>`;
+  if (CLASS.state === 'err') return `<p class="err">Couldn't load students: ${esc(CLASS.err)} <button class="link" data-act="classload">Try again</button></p>`;
+  if (CLASS.state !== 'ok') return `<p class="muted">Loading…</p>`;
+  return '';
+}
+function vStudents(){
+  loadClass();
+  const note = classNote(), list = CLASS.list.slice().sort((a, b) => stLast(b) - stLast(a));
+  const head = `<header class="yhead st-head"><h1>Students</h1>${CLASS.state === 'ok' ? `<span class="st-count num">${list.length}</span>` : ''}</header>`;
+  if (note) return `<div class="wide">${head}${note}</div>`;
+  if (!list.length) return `<div class="wide">${head}<p class="muted">No students yet.</p></div>`;
+  return `<div class="wide">${head}
+    <div class="st-table" role="table" aria-label="Students">
+      <div class="st-row st-th" role="row"><span role="columnheader">Student</span><span role="columnheader">School</span><span role="columnheader">Course</span><span role="columnheader">Access</span><span role="columnheader" class="num">Streak</span><span role="columnheader" class="num">Questions</span><span role="columnheader">Last Active</span></div>
+      ${list.map(st => `<button class="st-row" role="row" data-act="student" data-id="${st.id}">
+        <span role="cell" class="st-who"><b>${esc(stName(st))}</b><small class="st-raw">${esc(st.email)}</small></span>
+        <span role="cell" class="st-raw">${esc(st.school || '—')}</span>
+        <span role="cell">${esc(levelName(st.level) || '—')}</span>
+        <span role="cell">${accessChip(st.access)}</span>
+        <span role="cell" class="num">${streakInfo(st.days).n}</span>
+        <span role="cell" class="num">${Object.keys(st.q).length}</span>
+        <span role="cell">${ago(stLast(st))}</span>
+      </button>`).join('')}
+    </div></div>`;
+}
+function vStudent(){
+  loadClass();
+  const st = CLASS.list.find(x => x.id === S.stu), back = `<button class="link back" data-act="students">‹ All Students</button>`;
+  if (!st) return `<div class="narrow">${back}${classNote() || '<p class="muted">Student not found.</p>'}</div>`;
+  const lv = ALL_TOPICS[st.level] ? st.level : ALL_TOPICS[S.course] ? S.course : Object.keys(ALL_TOPICS)[0], plan = COURSE_PLAN[lv] || [], topics = ALL_TOPICS[lv] || [];
+  const all = stScore(st, topics.flatMap(t => t.Q)), sk = streakInfo(st.days), exams = st.exams.slice().sort((a, b) => b.at - a.at);
+  const day = t => new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  const row = ([yr, id, name]) => { const t = topics.find(x => x.id === id); if (!t) return ''; const sc = stScore(st, t.Q), c = CONF.find(x => x[0] === (st.conf || {})[id]);
+    return `<div class="yrow trow" style="cursor:default"><span class="yrow-l"><span class="tname">${esc(t.name)}</span>${c ? `<span class="cf-chip" style="--c:${c[2]}"><i></i>${c[1]}</span>` : ''}</span><span class="tcount num">${sc.done}</span><span class="tmarks">${secBar(sc)}<span class="num">${sc.got}/${sc.max}</span></span></div>`; };
+  return `<div class="narrow">${back}
+    <header class="yhead"><h1>${esc(stName(st))}</h1>
+      <p class="muted st-meta st-raw">${[st.email, st.school ? st.school + (st.suburb ? ', ' + st.suburb : '') : '', levelName(st.level), 'Joined ' + day(Date.parse(st.joined))].filter(Boolean).map(esc).join(' · ')} ${accessChip(st.access)}</p></header>
+    <section class="pg-stats pg-stats4" aria-label="Summary">
+      <div><b class="num">${sk.n}</b><span>day streak</span></div>
+      <div><b class="num">${all.done}</b><span>questions</span></div>
+      <div><b class="num">${all.done ? Math.round(100 * all.got / topics.flatMap(t => t.Q).filter(q => st.q[q.id]).reduce((a, q) => a + q.m, 0)) + '%' : '—'}</b><span>of marks</span></div>
+      <div><b class="num">${exams.length}</b><span>exams</span></div>
+    </section>
+    ${[12, 11].map(yr => { const rows = plan.filter(x => x[0] === yr).map(row).join(''); return rows ? `<section class="ygroup" aria-labelledby="st${yr}"><div class="thead"><h2 id="st${yr}">Year ${yr}</h2><span class="tcount">Done</span><span class="tmarks">Marks</span></div><div class="ylist tlist">${rows}</div></section>` : ''; }).join('')}
+    ${exams.length ? `<section class="ygroup" aria-labelledby="stex"><div class="thead"><h2 id="stex">Practice Exams</h2><span class="tcount">Mark</span><span class="tmarks">%</span></div><div class="ylist tlist">${exams.map(h => `<div class="yrow trow" style="cursor:default"><span class="yrow-l"><span class="tname">${esc(h.name || 'Exam')}</span><span class="muted pg-sub">${day(h.at)}</span></span><span class="tcount num">${h.got}/${h.max}</span><span class="tmarks num">${Math.round(100 * h.got / h.max)}%</span></div>`).join('')}</div></section>` : ''}
+  </div>`;
+}
 function vY12Teacher(){
-  const r = rng('y12-' + YT.id), rows = NAMES.map(name => { const a = (r() + r() + r() - 1.5) * 1.6; return { name, cells: YT.TYPES.map((t, j) => Math.max(0, Math.min(3, Math.round(1.8 + a - j * 0.2 + (r() - 0.5) * 1.4)))) }; });
-  const lvYou = t => { const qs = YT.Q.filter(q => q.type === t.id), ms = qs.map(q => markOf(q.id)).filter(m => m != null); if (!ms.length) return 0; const g = ms.reduce((a, b) => a + b, 0) / qs.reduce((a, q) => a + q.m, 0); return g >= 0.8 ? 3 : g >= 0.4 ? 2 : 1; };
-  rows.unshift({ name: 'You (demo)', you: true, cells: YT.TYPES.map(lvYou) });
+  loadClass();
+  const lvl = (st, t) => { const qs = YT.Q.filter(q => q.type === t.id), sc = stScore(st, qs); if (!sc.done) return 0; const g = sc.got / qs.filter(q => st.q[q.id]).reduce((a, q) => a + q.m, 0); return g >= 0.8 ? 3 : g >= 0.4 ? 2 : 1; };
+  const rows = CLASS.list.filter(st => YT.Q.some(q => st.q[q.id])).sort((a, b) => stName(a).localeCompare(stName(b))).map(st => ({ st, cells: YT.TYPES.map(t => lvl(st, t)) }));
+  const note = classNote();
   return `<section class="card heat" aria-labelledby="yhm">
-    <p class="kicker">Class results (sample)</p>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h2 id="yhm" class="h-sm">Self-marks by type</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h2 id="yhm" class="h-sm">Class Results</h2>
       <div class="legend">${['None', '<40%', '40–79%', '80%+'].map((n, i) => `<span><span class="dot l${i}" style="width:12px;height:12px;border-radius:3px"></span>${n}</span>`).join('')}</div></div>
-    <div class="heat-scroll"><div class="heat-grid" style="grid-template-columns:minmax(130px,auto) repeat(${YT.TYPES.length}, minmax(44px,1fr))">
+    ${note || (!rows.length ? `<p class="muted">No student answers in this topic yet.</p>` : `<div class="heat-scroll"><div class="heat-grid" style="grid-template-columns:minmax(130px,auto) repeat(${YT.TYPES.length}, minmax(44px,1fr))">
       <span class="hd" style="text-align:left"></span>${YT.TYPES.map((t, i) => `<span class="hd" title="${esc(t.name)}">${i + 1}</span>`).join('')}
-      ${rows.map(rw => `<span class="nm ${rw.you ? 'you' : ''}">${esc(rw.name)}</span>${rw.cells.map((v, j) => `<span class="cell l${v}" style="min-width:44px;cursor:default" title="${esc(rw.name)}, ${esc(YT.TYPES[j].name)}"></span>`).join('')}`).join('')}
+      ${rows.map(rw => `<button class="nm link" data-act="student" data-id="${rw.st.id}" style="text-align:left">${esc(stName(rw.st))}</button>${rw.cells.map((v, j) => `<span class="cell l${v}" style="min-width:44px;cursor:default" title="${esc(stName(rw.st))}, ${esc(YT.TYPES[j].name)}"></span>`).join('')}`).join('')}
     </div></div>
-    <p class="muted" style="font-size:12px">${YT.TYPES.map((t, i) => `${i + 1} ${esc(t.name)}`).join(' · ')}</p>
+    <p class="muted" style="font-size:12px">${YT.TYPES.map((t, i) => `${i + 1} ${esc(t.name)}`).join(' · ')}</p>`)}
   </section>`;
 }
 
@@ -9943,13 +10028,13 @@ function renderChrome(){
   $('#course').innerHTML = COURSE_MENU.map(c => `<option value="${c.id}" ${c.id === S.course ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   $('#asStudent').setAttribute('aria-pressed', S.role === 'student'); $('#asTeacher').setAttribute('aria-pressed', S.role === 'teacher');
   const learn = ['home', 'topic', 'ytype', 'yq', 'ylesson', 'yfb'].includes(S.view);
-  $('#nav').innerHTML = `<button data-act="home" ${learn ? 'aria-current="page"' : ''}>${S.role === 'teacher' ? 'Topics' : 'Learn'}</button><button data-act="exam" ${S.view === 'exam' || S.view === 'exrun' ? 'aria-current="page"' : ''}>Practice exam</button>` + (S.role === 'teacher' ? '' : `<button data-act="progress" ${S.view === 'progress' ? 'aria-current="page"' : ''}>Progress</button>`) + (S.role === 'teacher' ? `<button data-act="inbox" ${S.view === 'inbox' ? 'aria-current="page"' : ''}>Submissions${inboxOpenCount() ? ` (${inboxOpenCount()})` : ''}</button>` : '');
+  $('#nav').innerHTML = `<button data-act="home" ${learn ? 'aria-current="page"' : ''}>${S.role === 'teacher' ? 'Topics' : 'Learn'}</button><button data-act="exam" ${S.view === 'exam' || S.view === 'exrun' ? 'aria-current="page"' : ''}>Practice exam</button>` + (S.role === 'teacher' ? '' : `<button data-act="progress" ${S.view === 'progress' ? 'aria-current="page"' : ''}>Progress</button>`) + (S.role === 'teacher' ? `<button data-act="students" ${S.view === 'students' || S.view === 'student' ? 'aria-current="page"' : ''}>Students</button>` : '') + (S.role === 'teacher' ? `<button data-act="inbox" ${S.view === 'inbox' ? 'aria-current="page"' : ''}>Submissions${inboxOpenCount() ? ` (${inboxOpenCount()})` : ''}</button>` : '');
 }
 /* Title Case for interface text (headings, buttons, labels, meta lines). Question, solution and lesson text is left alone. */
 const TC_SMALL = new Set('a an the and but or nor for of on in at to by with from as per via vs into onto than'.split(' '));
 const TC_KEEP = new Set('am pm sin cos tan sec cosec cot ln log exp lim dx dy dt cm mm km kg ml m s e x y n i j k r t vs e.g. i.e.'.split(' '));
 const TC_SEL = 'h1,h2,h3,h4,h5,button,label,.muted,.lede,.kicker,.eyebrow,.srclabel,.mtag,.watch .head,.pg-sub,.tname,.xsize-t,.thead span,.qmarks,.rail-box p,.aihead-t,.aihead-s,.pg-stats span,.pg-axis,.pg-key,.pg-empty p,.toggle,.st-pill,.tcount,.tmarks,a.btn,.ytop-t,.xrunbar span,.xsechead p,.paperbar span,.xnote,.xrpart-h span,.chkres,.quota';
-const TC_SKIP = '.wl-quote,.stem,.given,.prose,.opt,.solline,.qfig,.xpage,.xpv,.xtex,.xfig,mjx-container,svg,code,textarea,input,select,.aimsg,.texblock';
+const TC_SKIP = '.wl-quote,.st-raw,.stem,.given,.prose,.opt,.solline,.qfig,.xpage,.xpv,.xtex,.xfig,mjx-container,svg,code,textarea,input,select,.aimsg,.texblock';
 function tcWord(w, first){
   const m = /^([("'“‘]*)([A-Za-z][A-Za-z'’-]*)([^A-Za-z]*)$/.exec(w); if (!m) return w;
   const [, pre, core, post] = m; if (/[A-Z]/.test(core.slice(1).replace(/-[A-Z]/g, ''))) return w;
@@ -9995,6 +10080,8 @@ function render(focus){
   else if (S.view === 'yq' && S.yq && getQ(S.yq)) app.innerHTML = vYq();
   else if (S.view === 'ytype' && S.ytype) app.innerHTML = vYType();
   else if (S.view === 'inbox' && S.role === 'teacher') app.innerHTML = vInbox();
+  else if (S.view === 'students' && S.role === 'teacher') app.innerHTML = vStudents();
+  else if (S.view === 'student' && S.role === 'teacher') app.innerHTML = vStudent();
   else if (S.view === 'topic') app.innerHTML = vY12Home();
   else if (S.view === 'progress' && S.role !== 'teacher') app.innerHTML = vProgress();
   else if (S.view === 'exam') app.innerHTML = vExam();
@@ -10024,6 +10111,9 @@ document.addEventListener('click', e => {
   if (a === 'home' && S.view === 'topic' && b.closest('#app')){ const tid = YT && YT.id; morph(app.querySelector('.yhead h1'), () => go('home'), () => app.querySelector(`[data-act="ytopicgo"][data-id="${tid}"] .tname`)); }
   else if (a === 'home') go('home');
   else if (a === 'welcome') go('welcome');
+  else if (a === 'students'){ loadClass(true); go('students'); }
+  else if (a === 'student') go('student', { stu: id });
+  else if (a === 'classload') loadClass(true);
   else if (a === 'conf'){ const n = +id; S.conf = Object.assign({}, S.conf); if (S.conf[YT.id] === n) delete S.conf[YT.id]; else S.conf[YT.id] = n; save(); render(); }
   else if (a === 'level'){ S.pickLevel = true; go('welcome'); }
   else if (a === 'levelback'){ S.pickLevel = false; go('welcome'); }
