@@ -235,25 +235,22 @@ function rawPoints(subject, year) {
   return pts;
 }
 
+// A smooth, non-decreasing curve through the raw mark / HSC mark data. At each raw mark it fits a straight line to
+// the results, weighting nearby ones most; the weighting widens where results are sparse. (Joining the points with
+// straight lines made jumps of several HSC marks between neighbouring raw marks.)
 function rawCurve(pts) {
-  pts = pts.slice().sort(function (a, b) { return a[0] - b[0]; });
-  var groups = [];
-  pts.forEach(function (p) {
-    var g = groups[groups.length - 1];
-    if (g && g.x === p[0]) { g.sum += p[1]; g.n += 1; } else groups.push({ x: p[0], sum: p[1], n: 1 });
-  });
-  var st = [];
-  groups.forEach(function (g) {
-    st.push({ w: g.n, y: g.sum / g.n, xs: [g.x] });
-    while (st.length > 1 && st[st.length - 2].y > st[st.length - 1].y) {
-      var t = st.pop(), u = st.pop(), w = u.w + t.w;
-      st.push({ w: w, y: (u.y * u.w + t.y * t.w) / w, xs: u.xs.concat(t.xs) });
-    }
-  });
-  var curve = [[0, 0]];
-  st.forEach(function (b) { b.xs.forEach(function (x) { curve.push([x, b.y]); }); });
-  curve.push([100, 100]);
-  return cleanPoints(curve);
+  var P = pts.concat([[0, 0], [100, 100]]), out = [];
+  for (var x = 0; x <= 100; x++) {
+    var d = P.map(function (p) { return Math.abs(p[0] - x); }).sort(function (a, b) { return a - b; });
+    var h = Math.max(6, d[Math.min(8, d.length - 1)]), sw = 0, mx = 0, my = 0, sxx = 0, sxy = 0;
+    var W = P.map(function (p) { var w = Math.exp(-0.5 * Math.pow((p[0] - x) / h, 2)); sw += w; mx += w * p[0]; my += w * p[1]; return w; });
+    mx /= sw; my /= sw;
+    P.forEach(function (p, k) { sxx += W[k] * (p[0] - mx) * (p[0] - mx); sxy += W[k] * (p[0] - mx) * (p[1] - my); });
+    var y = Math.max(0, Math.min(100, my + (sxx > 1e-9 ? sxy / sxx : 0) * (x - mx)));
+    if (out.length && y < out[out.length - 1][1]) y = out[out.length - 1][1];
+    out.push([x, y]);
+  }
+  return out;
 }
 
 function aggregateToAtar(agg) {
